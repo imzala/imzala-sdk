@@ -692,6 +692,7 @@ class DemandsResource:
         order: Optional[Sequence[int]] = None,
         title: Optional[str] = None,
         description: Optional[str] = None,
+        external_ref: Optional[str] = None,
         idempotency_key: Optional[str] = None,
         field_template_id: Optional[str] = None,
         on_anchor_miss: Optional[OnAnchorMiss] = None,
@@ -703,6 +704,10 @@ class DemandsResource:
         merged into one PDF.
 
         Args:
+            external_ref: your own record number for the demand (for example
+                an order number), at most 255 characters, not unique. Not a
+                substitute for `idempotency_key`. No personal data (ID
+                number, e-mail, phone).
             idempotency_key: makes the upload safe to retry: a second request
                 with the same key does not create a second demand. With a
                 key, one retry is made after a 429.
@@ -737,6 +742,7 @@ class DemandsResource:
                 order=order_json,
                 title=title,
                 description=description,
+                external_ref=external_ref,
                 idempotency_key=idempotency_key,
                 field_template_id=field_template_id,
                 on_anchor_miss=on_anchor_miss,
@@ -774,6 +780,7 @@ class DemandsResource:
         from_: Optional[str] = None,
         to: Optional[str] = None,
         template_id: Optional[str] = None,
+        external_ref: Optional[str] = None,
         page: Optional[int] = None,
         limit: Optional[int] = None,
         sort: Optional[str] = None,
@@ -788,6 +795,10 @@ class DemandsResource:
         is a Python keyword — and maps to the API's `from` query param;
         `to` is the upper bound. Both are ISO dates (`YYYY-MM-DD`).
         `template_id` filters to demands created from that template.
+        `external_ref` is an exact, case-sensitive match on the demand's
+        tracking number (not unique: several demands can share a value; for
+        substring search use `q`). A value over 255 characters raises
+        `EXTERNAL_REF_TOO_LONG`.
         `sort` is `field:direction`, e.g. `createdAt:desc`.
         `archived` filters by archive state: `"exclude"` (only unarchived),
         `"only"` (only archived) or `"include"` (both); leaving it out means
@@ -800,6 +811,7 @@ class DemandsResource:
                 var_from=from_,
                 to=to,
                 template_id=template_id,
+                external_ref=external_ref,
                 page=page,
                 limit=limit,
                 sort=sort,
@@ -852,6 +864,24 @@ class DemandsResource:
                 id=demand_id, _request_timeout=self._timeout
             ),
             self._retry,
+        )
+
+    def update_external_ref(self, demand_id: str, external_ref: Optional[str]) -> Any:
+        """Sets or clears the demand's tracking number (`external_ref`, your
+        own record number such as an order number; at most 255 characters,
+        not unique). `None` or `""` clears it. Allowed on completed,
+        cancelled and archived demands too; it never touches the document,
+        signatures or the signed PDF, and costs no credit. Sending the same
+        value again succeeds without change. Raises `EXTERNAL_REF_INVALID` or
+        `EXTERNAL_REF_TOO_LONG` (400) for a bad value and 404
+        `DEMAND_NOT_FOUND` without access. Do not put personal data (ID
+        number, e-mail, phone) in the value. PATCH, never auto-retried."""
+        return _unwrap(
+            lambda: self._api.api_v1_demands_id_external_ref_patch(
+                id=demand_id,
+                api_v1_demands_id_external_ref_patch_request={"external_ref": external_ref},
+                _request_timeout=self._timeout,
+            )
         )
 
     def cancel(self, demand_id: str, body: Optional[Mapping[str, Any]] = None) -> Any:

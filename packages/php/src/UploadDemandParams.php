@@ -17,6 +17,7 @@ final class UploadDemandParams
     private ?array $order = null;
     private ?string $title = null;
     private ?string $description = null;
+    private ?string $externalRef = null;
     private ?string $idempotencyKey = null;
     private ?string $fieldTemplateId = null;
     private ?string $onAnchorMiss = null;
@@ -55,6 +56,17 @@ final class UploadDemandParams
     public function withDescription(?string $description): self
     {
         $this->description = $description;
+        return $this;
+    }
+
+    /**
+     * Your own record number for the demand (for example an order number), at
+     * most 255 characters, not unique. Not a substitute for an idempotency
+     * key. No personal data (ID number, e-mail, phone).
+     */
+    public function withExternalRef(?string $externalRef): self
+    {
+        $this->externalRef = $externalRef;
         return $this;
     }
 
@@ -145,6 +157,11 @@ final class UploadDemandParams
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    public function getExternalRef(): ?string
+    {
+        return $this->externalRef;
     }
 
     public function getIdempotencyKey(): ?string

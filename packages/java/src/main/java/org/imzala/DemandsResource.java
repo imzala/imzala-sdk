@@ -14,6 +14,8 @@ import org.imzala.client.generated.model.ApiV1DemandsGet200ResponseData;
 import org.imzala.client.generated.model.ApiV1DemandsIdArchivePost200ResponseData;
 import org.imzala.client.generated.model.ApiV1DemandsIdCancelPost200ResponseData;
 import org.imzala.client.generated.model.ApiV1DemandsIdCancelPostRequest;
+import org.imzala.client.generated.model.ApiV1DemandsIdExternalRefPatch200ResponseData;
+import org.imzala.client.generated.model.ApiV1DemandsIdExternalRefPatchRequest;
 import org.imzala.client.generated.model.ApiV1DemandsIdPartiesPartyIdResendPost200ResponseData;
 import org.imzala.client.generated.model.ApiV1DemandsIdRemindersPost200ResponseData;
 import org.imzala.client.generated.model.ApiV1DemandsIdTermPatch200ResponseData;
@@ -266,6 +268,7 @@ public final class DemandsResource {
               /* description */ params.getDescription(),
               /* fieldTemplateId */ params.getFieldTemplateId(),
               /* force */ force,
+              /* externalRef */ params.getExternalRef(),
               /* sendInvitations */ params.getSendInvitations(),
               /* onAnchorMiss */ params.getOnAnchorMiss()),
           r -> Boolean.TRUE.equals(r.getSuccess()),
@@ -338,6 +341,7 @@ public final class DemandsResource {
             p.getFrom(),
             p.getTo(),
             p.getTemplateId(),
+            p.getExternalRef(),
             p.getPage(),
             p.getLimit(),
             p.getSort(),
@@ -454,6 +458,25 @@ public final class DemandsResource {
   public ApiV1DemandsIdTermPatch200ResponseData updateTerm(UUID id, ContractTermInput body) {
     return Http.unwrap(
         () -> api.apiV1DemandsIdTermPatch(id, body),
+        r -> Boolean.TRUE.equals(r.getSuccess()),
+        r -> r.getData());
+  }
+
+  /**
+   * Sets or clears the demand's tracking number ({@code external_ref}, your
+   * own record number such as an order number; at most 255 characters, not
+   * unique). {@code null} or an empty string clears it. Allowed on completed,
+   * cancelled and archived demands too; it never touches the document,
+   * signatures or the signed PDF, and costs no credit. Sending the same value
+   * again succeeds without change. Throws {@code EXTERNAL_REF_INVALID} or
+   * {@code EXTERNAL_REF_TOO_LONG} (400) for a bad value and 404 {@code
+   * DEMAND_NOT_FOUND} without access. Do not put personal data (ID number,
+   * e-mail, phone) in the value. PATCH, never auto-retried.
+   */
+  public ApiV1DemandsIdExternalRefPatch200ResponseData updateExternalRef(UUID id, String externalRef) {
+    return Http.unwrap(
+        () -> api.apiV1DemandsIdExternalRefPatch(
+            id, new ApiV1DemandsIdExternalRefPatchRequest().externalRef(externalRef)),
         r -> Boolean.TRUE.equals(r.getSuccess()),
         r -> r.getData());
   }

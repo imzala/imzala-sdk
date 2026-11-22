@@ -19,6 +19,7 @@ import type {
   TimestampListItem,
   ApiV1DemandsGet200ResponseData,
   ApiV1DemandsIdCancelPost200ResponseData,
+  ApiV1DemandsIdExternalRefPatch200ResponseData,
   ApiV1DemandsIdArchivePost200ResponseData,
   ApiV1DemandsIdCancelPostRequest,
   ApiV1DemandsIdEmbedSessionPost200ResponseData,
@@ -86,6 +87,7 @@ export type {
   FieldTemplateParty,
   TimestampListItem,
   ApiV1DemandsIdArchivePost200ResponseData as ArchiveResult,
+  ApiV1DemandsIdExternalRefPatch200ResponseData as UpdatedExternalRef,
   ApiV1DemandsIdEmbedSessionPost200ResponseData as EmbedSession,
   ApiV1DemandsIdTermPatch200ResponseData as UpdatedTerm,
   ApiV1DemandsIdUnarchivePost200ResponseData as UnarchiveResult,
@@ -163,6 +165,13 @@ export interface ListDemandsParams {
   to?: string;
   /** Only demands created from this template. */
   templateId?: string;
+  /**
+   * Exact, case-sensitive match on the demand's tracking number
+   * (`external_ref`). Not unique: several demands can share a value. For
+   * substring search use `q`. A value over 255 characters throws
+   * `EXTERNAL_REF_TOO_LONG`.
+   */
+  externalRef?: string;
   page?: number;
   limit?: number;
   /** `field:direction`, e.g. `createdAt:desc`. */
@@ -602,6 +611,7 @@ class DemandsResource {
           order: params.order ? JSON.stringify(params.order) : undefined,
           title: params.title,
           description: params.description,
+          externalRef: params.externalRef,
           idempotencyKey: params.idempotencyKey,
           fieldTemplateId: params.fieldTemplateId,
           onAnchorMiss: params.onAnchorMiss,
@@ -644,6 +654,7 @@ class DemandsResource {
           from: params.from,
           to: params.to,
           templateId: params.templateId,
+          externalRef: params.externalRef,
           page: params.page,
           limit: params.limit,
           sort: params.sort,
@@ -695,6 +706,21 @@ class DemandsResource {
    */
   getTimeline(id: string): Promise<ApiV1DemandsIdTimelineGet200ResponseData> {
     return unwrapRetryableGet(() => this.api.apiV1DemandsIdTimelineGet({ id }), this.retryConfig);
+  }
+
+  /**
+   * Sets or clears the demand's tracking number (`external_ref`, your own
+   * record number such as an order number; at most 255 characters, not
+   * unique). `null` or `''` clears it. Allowed on completed, cancelled and
+   * archived demands too; it never touches the document, signatures or the
+   * signed PDF, and costs no credit. Sending the same value again succeeds
+   * without change. Throws `EXTERNAL_REF_INVALID` or `EXTERNAL_REF_TOO_LONG`
+   * (400) for a bad value and 404 `DEMAND_NOT_FOUND` without access. Do not
+   * put personal data (ID number, e-mail, phone) in the value. PATCH, never
+   * auto-retried.
+   */
+  updateExternalRef(id: string, externalRef: string | null): Promise<ApiV1DemandsIdExternalRefPatch200ResponseData> {
+    return unwrap(this.api.apiV1DemandsIdExternalRefPatch({ id, apiV1DemandsIdExternalRefPatchRequest: { external_ref: externalRef } }));
   }
 
   /**

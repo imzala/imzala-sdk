@@ -70,6 +70,13 @@ public sealed class UploadDemandParams
     public string? Description { get; init; }
 
     /// <summary>
+    /// Your own record number for the demand (for example an order number), at most
+    /// 255 characters, not unique. Not a substitute for <see cref="IdempotencyKey"/>.
+    /// No personal data (ID number, e-mail, phone).
+    /// </summary>
+    public string? ExternalRef { get; init; }
+
+    /// <summary>
     /// Makes the upload safe to retry: a second request with the same key does not
     /// create a second demand. With a key, one retry is made after a 429.
     /// </summary>

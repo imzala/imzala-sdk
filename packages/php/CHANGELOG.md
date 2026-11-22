@@ -2,6 +2,16 @@
 
 Bu paket [Semantic Versioning](https://semver.org/lang/tr/) izler. API sürüm uyumu için README'deki "Sürüm uyumu" tablosuna bakın.
 
+## 1.3.0
+
+Konuştuğu API: v1 `1.18.0`. 1.2.x'ten yükseltme facade kullanan kod için değişiklik gerektirmez; istek ve yanıt şekli değişmedi, yalnız eklemeler var.
+
+- API 1.18.0: sözleşme takip numarası (`external_ref`): kendi sisteminizdeki kayıt numarası (ör. sipariş no), en fazla 255 karakter, benzersiz değil; `idempotency_key` yerine geçmez. Kişisel veri (kimlik numarası, e-posta, telefon) yazmayın: değer sözleşme detayında, listede ve webhook yüklerinde görünür.
+- Oluştururken: `create` gövdesinde ve `createBulk` satırlarında `external_ref`; dosya yükleyerek oluştururken `UploadDemandParams::withExternalRef(...)`. Sonradan değiştirmek ya da temizlemek için `demands()->updateExternalRef($id, $externalRef)` (`PATCH /api/v1/demands/{id}/external-ref`); tamamlanmış, iptal edilmiş ve arşivlenmiş sözleşmede de çalışır, belgeyi, imzaları ve imzalı PDF'i değiştirmez, kredi harcamaz, yeniden denenmez.
+- Sözleşme listesini takip numarasına göre tam eşleşmeyle süzmek için `demands()->list(externalRef: ...)` (büyük/küçük harf duyarlı; parça arama için `q`). Sözleşme detayı, liste satırları ve webhook yüklerindeki `external_ref` alanı üretilmiş modellerde yer alır (tanımlı değilse `null`).
+- Hata kataloğuna 3 yeni kod eklendi (120 -> 123): `EXTERNAL_REF_INVALID` ve `EXTERNAL_REF_TOO_LONG` (400; sözleşme oluşturulmaz ya da değiştirilmez, kredi düşülmez) ile liste filtresi için `INVALID_FILTER` (400).
+- Operasyon kaldırılmadı; yeni uç: `PATCH /api/v1/demands/{id}/external-ref`.
+
 ## 1.2.1 (yayınlanmadı)
 
 Konuştuğu API: v1 `1.17.5`. 1.2.0'dan yükseltme kod değişikliği gerektirmez; istek ve yanıt şekli değişmedi, operasyon eklenmedi ya da kaldırılmadı.

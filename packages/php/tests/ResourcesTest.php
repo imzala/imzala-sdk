@@ -340,20 +340,22 @@ final class ResourcesTest extends TestCase
             ->withIdempotencyKey('yukleme-1')
             ->withFieldTemplateId('ft-1')
             ->withForce(true)
+            ->withExternalRef('SIP-2026-00042')
             ->withSendInvitations('sms')
             ->withOnAnchorMiss('drop');
 
         $this->assertSame($data, $this->demands($api)->uploadDocument($params));
 
         // generated order: files, parties, idempotency_key, order, title,
-        // description, field_template_id, force, send_invitations, on_anchor_miss
+        // description, field_template_id, force, external_ref, send_invitations,
+        // on_anchor_miss
         $this->assertIsArray($args[0]);
         $parties = json_decode($args[1], true);
         $this->assertSame('rol-1', $parties[0]['template_party_id']);
         $this->assertSame('+905551112233', $parties[0]['phone']);
         $this->assertSame(
-            ['yukleme-1', '[0]', 'Başlık', 'Açıklama', 'ft-1', 'true', 'sms', 'drop'],
-            array_slice($args, 2, 8)
+            ['yukleme-1', '[0]', 'Başlık', 'Açıklama', 'ft-1', 'true', 'SIP-2026-00042', 'sms', 'drop'],
+            array_slice($args, 2, 9)
         );
     }
 

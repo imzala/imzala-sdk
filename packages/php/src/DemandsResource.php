@@ -14,6 +14,8 @@ use Imzala\Client\Model\ApiV1DemandsGet200ResponseData;
 use Imzala\Client\Model\ApiV1DemandsIdArchivePost200ResponseData;
 use Imzala\Client\Model\ApiV1DemandsIdCancelPost200ResponseData;
 use Imzala\Client\Model\ApiV1DemandsIdCancelPostRequest;
+use Imzala\Client\Model\ApiV1DemandsIdExternalRefPatch200ResponseData;
+use Imzala\Client\Model\ApiV1DemandsIdExternalRefPatchRequest;
 use Imzala\Client\Model\ApiV1DemandsIdPartiesPartyIdResendPost200ResponseData;
 use Imzala\Client\Model\ApiV1DemandsIdRemindersPost200ResponseData;
 use Imzala\Client\Model\ApiV1DemandsIdTermPatch200ResponseData;
@@ -242,6 +244,7 @@ final class DemandsResource
                     order: $orderJson,
                     title: $params->getTitle(),
                     description: $params->getDescription(),
+                    external_ref: $params->getExternalRef(),
                     field_template_id: $params->getFieldTemplateId(),
                     force: $params->getForce() ? 'true' : null,
                     send_invitations: $params->getSendInvitations(),
@@ -302,6 +305,7 @@ final class DemandsResource
      * @param string|null $templateId only demands created from this template
      * @param string|null $sort       {@code field:direction}, e.g. {@code createdAt:desc}
      * @param string|null $archived   archive filter: {@code exclude} (only unarchived), {@code only} (only archived) or {@code include} (both); null means {@code include}, as before
+     * @param string|null $externalRef exact, case-sensitive match on the demand's tracking number ({@code external_ref}); not unique, several demands can share a value; for substring search use {@code $q}; over 255 characters throws {@code EXTERNAL_REF_TOO_LONG}
      */
     public function list(
         ?string $status = null,
@@ -313,9 +317,23 @@ final class DemandsResource
         ?int $limit = null,
         ?string $sort = null,
         ?string $archived = null,
+        ?string $externalRef = null,
     ): ApiV1DemandsGet200ResponseData {
+        // Named arguments: the generated signature places external_ref between
+        // template_id and page, so positional arguments would shift values.
         return Http::unwrapRetryableGet(
-            fn () => $this->api->apiV1DemandsGetWithHttpInfo($status, $q, $from, $to, $templateId, $page, $limit, $sort, $archived),
+            fn () => $this->api->apiV1DemandsGetWithHttpInfo(
+                status: $status,
+                q: $q,
+                from: $from,
+                to: $to,
+                template_id: $templateId,
+                external_ref: $externalRef,
+                page: $page,
+                limit: $limit,
+                sort: $sort,
+                archived: $archived,
+            ),
             $this->retryConfig,
         );
     }
@@ -414,6 +432,23 @@ final class DemandsResource
     {
         $request = $body instanceof ContractTermInput ? $body : new ContractTermInput($body);
         return Http::unwrap(fn () => $this->api->apiV1DemandsIdTermPatchWithHttpInfo($id, $request));
+    }
+
+    /**
+     * Sets or clears the demand's tracking number ({@code external_ref}, your
+     * own record number such as an order number; at most 255 characters, not
+     * unique). {@code null} or {@code ''} clears it. Allowed on completed,
+     * cancelled and archived demands too; it never touches the document,
+     * signatures or the signed PDF, and costs no credit. Sending the same
+     * value again succeeds without change. Throws {@code EXTERNAL_REF_INVALID}
+     * or {@code EXTERNAL_REF_TOO_LONG} (400) for a bad value and 404
+     * {@code DEMAND_NOT_FOUND} without access. Do not put personal data (ID
+     * number, e-mail, phone) in the value. PATCH, never auto-retried.
+     */
+    public function updateExternalRef(string $id, ?string $externalRef): ApiV1DemandsIdExternalRefPatch200ResponseData
+    {
+        $request = new ApiV1DemandsIdExternalRefPatchRequest(['external_ref' => $externalRef]);
+        return Http::unwrap(fn () => $this->api->apiV1DemandsIdExternalRefPatchWithHttpInfo($id, $request));
     }
 
     /**

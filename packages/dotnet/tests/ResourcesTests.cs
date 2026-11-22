@@ -288,6 +288,7 @@ public class ResourcesTests
         public string? Force;
         public string? SendInvitations;
         public string? OnAnchorMiss;
+        public string? ExternalRef;
     }
 
     private static UploadCall CaptureUpload(Mock<IDemandsApi> api)
@@ -296,9 +297,9 @@ public class ResourcesTests
         api.Setup(a => a.ApiV1DemandsUploadPostAsync(
                 It.IsAny<List<FileParameter>>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>(),
                 It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<Guid?>(), It.IsAny<string?>(),
-                It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
-            .Callback<List<FileParameter>, string, string?, string?, string?, string?, Guid?, string?, string?, string?, CancellationToken>(
-                (files, parties, idempotencyKey, order, title, description, fieldTemplateId, force, sendInvitations, onAnchorMiss, _) =>
+                It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Callback<List<FileParameter>, string, string?, string?, string?, string?, Guid?, string?, string?, string?, string?, CancellationToken>(
+                (files, parties, idempotencyKey, order, title, description, fieldTemplateId, force, externalRef, sendInvitations, onAnchorMiss, _) =>
                 {
                     call.Files = files;
                     call.Parties = parties;
@@ -308,6 +309,7 @@ public class ResourcesTests
                     call.Description = description;
                     call.FieldTemplateId = fieldTemplateId;
                     call.Force = force;
+                    call.ExternalRef = externalRef;
                     call.SendInvitations = sendInvitations;
                     call.OnAnchorMiss = onAnchorMiss;
                 })
@@ -334,9 +336,11 @@ public class ResourcesTests
             FieldTemplateId = fieldTemplateId,
             OnAnchorMiss = "drop",
             SendInvitations = "sms",
+            ExternalRef = "SIP-2026-00042",
             Force = true,
         });
 
+        Assert.Equal("SIP-2026-00042", call.ExternalRef);
         Assert.Equal("sozlesme.pdf", Assert.Single(call.Files!).Name);
         // Compared after parsing: the encoder escapes '+' as \u002B, which is the same JSON string.
         using (var parties = System.Text.Json.JsonDocument.Parse(call.Parties!))

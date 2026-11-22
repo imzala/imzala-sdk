@@ -198,6 +198,7 @@ public sealed class DemandsResource
                 description: request.Description,
                 fieldTemplateId: request.FieldTemplateId,
                 force: force,
+                externalRef: request.ExternalRef,
                 sendInvitations: request.SendInvitations,
                 onAnchorMiss: request.OnAnchorMiss,
                 cancellationToken: cancellationToken),
@@ -244,6 +245,7 @@ public sealed class DemandsResource
     /// <param name="limit">Page size.</param>
     /// <param name="sort"><c>field:direction</c>, e.g. <c>createdAt:desc</c>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="externalRef">Exact, case-sensitive match on the demand's tracking number (<c>external_ref</c>). Not unique: several demands can share a value. For substring search use <paramref name="q"/>. A value over 255 characters throws <c>EXTERNAL_REF_TOO_LONG</c>. Last parameter so existing positional calls keep compiling; pass it by name.</param>
     public Task<ApiV1DemandsGet200ResponseData> ListAsync(
         string? status = null,
         string? q = null,
@@ -253,9 +255,10 @@ public sealed class DemandsResource
         int? page = null,
         int? limit = null,
         string? sort = null,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default,
+        string? externalRef = null) =>
         Http.UnwrapRetryableGet(
-            () => _api.ApiV1DemandsGetAsync(status: status, q: q, from: from, to: to, templateId: templateId, page: page, limit: limit, sort: sort, cancellationToken: cancellationToken),
+            () => _api.ApiV1DemandsGetAsync(status: status, q: q, from: from, to: to, templateId: templateId, externalRef: externalRef, page: page, limit: limit, sort: sort, cancellationToken: cancellationToken),
             r => r.Success,
             r => r.Data,
             _retry,
@@ -277,6 +280,7 @@ public sealed class DemandsResource
     /// <param name="limit">Page size.</param>
     /// <param name="sort"><c>field:direction</c>, e.g. <c>createdAt:desc</c>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="externalRef">Exact, case-sensitive match on the demand's tracking number (<c>external_ref</c>). Not unique: several demands can share a value. For substring search use <paramref name="q"/>. A value over 255 characters throws <c>EXTERNAL_REF_TOO_LONG</c>. Last parameter so existing positional calls keep compiling; pass it by name.</param>
     public Task<ApiV1DemandsGet200ResponseData> ListAsync(
         DemandArchiveFilter archived,
         string? status = null,
@@ -287,9 +291,10 @@ public sealed class DemandsResource
         int? page = null,
         int? limit = null,
         string? sort = null,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default,
+        string? externalRef = null) =>
         Http.UnwrapRetryableGet(
-            () => _api.ApiV1DemandsGetAsync(status: status, q: q, from: from, to: to, templateId: templateId, page: page, limit: limit, sort: sort, archived: ToWire(archived), cancellationToken: cancellationToken),
+            () => _api.ApiV1DemandsGetAsync(status: status, q: q, from: from, to: to, templateId: templateId, externalRef: externalRef, page: page, limit: limit, sort: sort, archived: ToWire(archived), cancellationToken: cancellationToken),
             r => r.Success,
             r => r.Data,
             _retry,
@@ -374,6 +379,20 @@ public sealed class DemandsResource
     /// </summary>
     public Task<ApiV1DemandsIdTermPatch200ResponseData> UpdateTermAsync(Guid id, ContractTermUpdate update, CancellationToken cancellationToken = default) =>
         Http.Unwrap(_api.ApiV1DemandsIdTermPatchAsync(id, new TermPatchBody(update), cancellationToken), r => r.Success, r => r.Data);
+
+    /// <summary>
+    /// Sets or clears the demand's tracking number (<c>external_ref</c>, your own
+    /// record number such as an order number; at most 255 characters, not unique).
+    /// <c>null</c> or <c>""</c> clears it. Allowed on completed, cancelled and
+    /// archived demands too; it never touches the document, signatures or the
+    /// signed PDF, and costs no credit. Sending the same value again succeeds
+    /// without change. Throws <c>EXTERNAL_REF_INVALID</c> or
+    /// <c>EXTERNAL_REF_TOO_LONG</c> (400) for a bad value and 404
+    /// <c>DEMAND_NOT_FOUND</c> without access. Do not put personal data (ID
+    /// number, e-mail, phone) in the value. PATCH, never auto-retried.
+    /// </summary>
+    public Task<ApiV1DemandsIdExternalRefPatch200ResponseData> UpdateExternalRefAsync(Guid id, string? externalRef, CancellationToken cancellationToken = default) =>
+        Http.Unwrap(_api.ApiV1DemandsIdExternalRefPatchAsync(id, new ExternalRefPatchBody(externalRef), cancellationToken), r => r.Success, r => r.Data);
 
     /// <summary>
     /// Archives a completed, cancelled or expired demand. The status does not

@@ -113,7 +113,7 @@ Tüm metodlar `{ success, data }` zarfını açar ve `data`'yı döndürür; hat
 | `demands.create(body, { idempotencyKey? })` | Şablondan sözleşme oluştur + imza daveti gönder (`dispatch_notifications: false` ile sessiz taslak) | Anahtar varsa 429'da 1 kez |
 | `demands.createBulk(body)` | Tek istekte en çok 10 sözleşme; her satır bağımsız, `failed` sayısını ve her satırın durumunu kontrol edin | ❌ POST |
 | `demands.uploadDocument({ files, parties, order?, title?, description?, idempotencyKey?, fieldTemplateId?, onAnchorMiss?, sendInvitations?, force? })` | Şablonsuz, dosya yükleyerek sözleşme (1 PDF/DOC ya da 1-20 görsel) | Anahtar varsa 429'da 1 kez |
-| `demands.list({ status?, q?, from?, to?, templateId?, page?, limit?, sort?, archived? })` | Sözleşme listesi (counts-only, taraf PII'siz); `sort` biçimi `alan:yön` (ör. `createdAt:desc`); `archived`: `'exclude'` / `'only'` / `'include'` (verilmezse `include`) | ✅ GET |
+| `demands.list({ status?, q?, from?, to?, templateId?, externalRef?, page?, limit?, sort?, archived? })` | Sözleşme listesi (`externalRef`: takip numarasına göre tam eşleşme); (counts-only, taraf PII'siz); `sort` biçimi `alan:yön` (ör. `createdAt:desc`); `archived`: `'exclude'` / `'only'` / `'include'` (verilmezse `include`) | ✅ GET |
 | `demands.get(id)` | Sözleşme detayı + taraf imza durumu (maskeli) | ✅ GET |
 | `demands.getPdf(id)` | İmzalı sözleşme PDF'i → `Buffer` | ✅ GET |
 | `demands.getDocumentPdf(id, documentId)` | Çok belgeli zarfta tek belgenin imzalı PDF'i → `Buffer` | ✅ GET |
@@ -125,6 +125,7 @@ Tüm metodlar `{ success, data }` zarfını açar ve `data`'yı döndürür; hat
 | `demands.addItems(id, body)` | Sayfa alanlarını (imza/form) yerleştir (`PAGE_ID_REQUIRED`, `INVALID_ITEM_TYPE`) | ❌ POST |
 | `demands.updateStamp(id, itemId, body)` | Tek bir kaşe alanını `StampData` ile doldur (kısmi güncelleme: `null`/`''` alanı kaldırır, gönderilmeyen korunur; `DEMAND_PARTIALLY_SIGNED`) | ❌ PATCH |
 | `demands.updateTerm(id, body)` | Süre ve yenileme takibini güncelle (kısmi: gönderilen anahtar yazılır, `null` temizler, gönderilmeyen korunur; `TERM_INVALID`, `DEMAND_ARCHIVED`) | ❌ PATCH |
+| `demands.updateExternalRef(id, externalRef)` | Takip numarasını (`external_ref`) yaz ya da `null` ile temizle (en fazla 255 karakter, benzersiz değil; kişisel veri yazmayın; `EXTERNAL_REF_INVALID`, `EXTERNAL_REF_TOO_LONG`) | ❌ PATCH |
 | `demands.archive(id)` / `demands.unarchive(id)` | Tamamlanmış, iptal edilmiş veya süresi dolmuş sözleşmeyi arşivle / arşivden çıkar (durum değişmez; arşivdeki sözleşme değiştirilemez ve silinemez) | ❌ POST |
 | `demands.sendReminder(id, { force? })` | İmzalamamış taraflara hatırlatma (5 dk pencerede `RATE_LIMITED`, `force: true` aşar) | ❌ POST |
 | `demands.dispatch(id, { sendInvitations? })` | Sessiz hazırlanmış sözleşmeyi yayına al, davetleri gönder | ❌ POST |
@@ -132,6 +133,10 @@ Tüm metodlar `{ success, data }` zarfını açar ve `data`'yı döndürür; hat
 ```ts
 // Filtreli liste
 const { demands } = await imzala.demands.list({ status: 'PENDING', limit: 20 });
+
+// Takip numarasıyla bul, takip numarasını güncelle
+const { demands: bulunan } = await imzala.demands.list({ externalRef: 'SIP-2026-00042' });
+await imzala.demands.updateExternalRef(id, 'SIP-2026-00043');
 
 // İptal
 await imzala.demands.cancel(id, { reason: 'Anlaşma değişti' });
@@ -290,7 +295,7 @@ await writeFile('sertifika.pdf', cert);
 
 1. **Okumalar (GET):** `demands.list/get/getTimeline/getPdf/getDocumentPdf/getCertificate`, `templates.*` okumaları, `fieldTemplates.list/get`, `contacts.list/listAll`, `timestamps.list/get`, `reports.get()`, `demands.documents.list` ve `me()` 429 veya 5xx aldığında en çok `maxRetries` kez (varsayılan 2) jitter'lı exponential backoff ile yeniden denenir. `0` kapatır.
 2. **`Idempotency-Key` ile gönderilen yazmalar:** `demands.create(body, { idempotencyKey })`, `demands.uploadDocument({ idempotencyKey })`, `timestamps.create({ idempotencyKey })` ve `demands.documents.upload({ idempotencyKey })` bir 429 sonrasında **tam bir kez** yeniden denenir; sunucu aynı anahtar için ikinci kayıt oluşturmaz. İkinci 429, 5xx ve diğer tüm hatalar doğrudan fırlatılır. Anahtar verilmezse tek denemedir. `maxRetries` bu kuralı etkilemez.
-3. **Diğer yazmalar hiç yeniden denenmez:** `createBulk`, `contacts.create`, `dispatch`, `sendReminder`, `cancel`, `resendParty`, `delete`, `addItems`, `updateStamp`, `updateTerm`, `archive`, `unarchive`, `templates.update/delete`, `embed.createSession` ve zarf belgesi `create/update/delete/reorder/setAssignments`. Tekrarlanan bir `createBulk` ikinci bir toplu iş, tekrarlanan bir `sendReminder` ikinci bir SMS/e-posta üretir.
+3. **Diğer yazmalar hiç yeniden denenmez:** `createBulk`, `contacts.create`, `dispatch`, `sendReminder`, `cancel`, `resendParty`, `delete`, `addItems`, `updateStamp`, `updateTerm`, `updateExternalRef`, `archive`, `unarchive`, `templates.update/delete`, `embed.createSession` ve zarf belgesi `create/update/delete/reorder/setAssignments`. Tekrarlanan bir `createBulk` ikinci bir toplu iş, tekrarlanan bir `sendReminder` ikinci bir SMS/e-posta üretir.
 
 Bekleme süresi `Retry-After` başlığından okunur (saniye ya da HTTP tarihi); başlık yoksa backoff gecikmesi uygulanır. **Bekleme tavanı 60 saniyedir:** sunucu daha uzun bir süre isterse SDK beklemek yerine 429'u fırlatır (`ImzalaRateLimitError.retryAfter` süreyi taşır). `NaN`, sonsuz ve negatif `Retry-After` değerleri yok sayılır.
 
@@ -398,7 +403,8 @@ Sözleşme, şablon ve Alan Şablonu listelerinde `limit` üst sınırı 100'dü
 
 | @imzala/node | Konuştuğu API | Durum |
 |---|---|---|
-| 1.2.1 | v1 (`1.17.5`) | Güncel: hesaplanan gün alanı açıklaması, 90 MB yükleme sınırı, `RENDER_BUSY` hata kodu, belge toplama geçmiş olayları ve 1.2.0'ın tüm yüzeyi |
+| 1.3.0 | v1 (`1.18.0`) | Güncel: sözleşme takip numarası (`external_ref`): oluştururken, listede `external_ref` filtresiyle ve `demands.updateExternalRef` ile; `EXTERNAL_REF_INVALID`, `EXTERNAL_REF_TOO_LONG` ve `INVALID_FILTER` hata kodları ve 1.2.1'in tüm yüzeyi |
+| 1.2.1 | v1 (`1.17.5`) | Desteklenir: hesaplanan gün alanı açıklaması, 90 MB yükleme sınırı, `RENDER_BUSY` hata kodu, belge toplama geçmiş olayları ve 1.2.0'ın tüm yüzeyi |
 | 1.2.0 | v1 (`1.17.0`) | Desteklenir: sözleşme numarası (`contract_numbers`), `PARTY_PHONE_MISSING` ve `CONTRACT_NUMBER_SEQUENCE_COLLISION` hata kodları, onaylayan kredisi kuralı, `demand.dispatched` webhook olayı, hatırlatmada kredi kontrolü, `DISPATCH_PREPARATION_FAILED` ve `CREDIT_CHECK_FAILED` hata kodları ve 1.1.0'ın tüm yüzeyi |
 | 1.1.0 | v1 (`1.12.0`) | Desteklenir: taraf bazında telefon doğrulaması (`require_phone_verification`) ve 1.0.0'ın tüm yüzeyi |
 | 1.0.0 | v1 (`1.11.1`) | Desteklenir: Belge Toplama ayarları, süre ve yenileme takibi, arşivleme, `contract.*` webhook olayları, imza yöntemi listesi ve sırası, kaşe verisi, belge başına değişkenler |

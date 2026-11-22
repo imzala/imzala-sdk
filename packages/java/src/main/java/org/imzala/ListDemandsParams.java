@@ -27,6 +27,7 @@ public final class ListDemandsParams {
   private LocalDate from;
   private LocalDate to;
   private UUID templateId;
+  private String externalRef;
   private Integer page;
   private Integer limit;
   private String sort;
@@ -118,6 +119,21 @@ public final class ListDemandsParams {
   public ListDemandsParams archived(String archived) {
     this.archived = archived;
     return this;
+  }
+
+  /**
+   * Exact, case-sensitive match on the demand's tracking number ({@code
+   * external_ref}). Not unique: several demands can share a value. For
+   * substring search use {@link #q(String)}. A value over 255 characters
+   * throws {@code EXTERNAL_REF_TOO_LONG}.
+   */
+  public ListDemandsParams externalRef(String externalRef) {
+    this.externalRef = externalRef;
+    return this;
+  }
+
+  public String getExternalRef() {
+    return externalRef;
   }
 
   public String getArchived() {

@@ -283,6 +283,7 @@ public class TermTests : IDisposable
         new object[] { "UpdateTerm" },
         new object[] { "Archive" },
         new object[] { "Unarchive" },
+        new object[] { "UpdateExternalRef" },
     };
 
     [Theory]
@@ -297,9 +298,74 @@ public class TermTests : IDisposable
         {
             "UpdateTerm" => () => client.Demands.UpdateTermAsync(Demand, new ContractTermUpdate { NoticeDays = 30 }),
             "Archive" => () => client.Demands.ArchiveAsync(Demand),
+            "UpdateExternalRef" => () => client.Demands.UpdateExternalRefAsync(Demand, "SIP-2026-00042"),
             _ => () => client.Demands.UnarchiveAsync(Demand),
         };
         await Assert.ThrowsAsync<ImzalaRateLimitError>(call);
         Assert.Single(srv.Calls);
+    }
+
+    // --- API 1.18.0 tracking number (external_ref) ---
+
+    private const string Ref = "SIP-2026-00042";
+
+    [Fact]
+    public async Task UpdateExternalRef_patches_only_external_ref()
+    {
+        var srv = Server(Ok(new { id = Demand, external_ref = Ref }));
+        var result = await Client(srv).Demands.UpdateExternalRefAsync(Demand, Ref);
+        Assert.Equal(Ref, result.ExternalRef);
+        Assert.Equal("PATCH", srv.Calls[0].Method);
+        Assert.Equal($"/api/v1/demands/{Demand}/external-ref", srv.Calls[0].Uri);
+        var body = JObject.Parse(srv.Calls[0].Body);
+        Assert.Equal(Ref, (string?)body["external_ref"]);
+        Assert.Single(body.Properties());
+    }
+
+    [Fact]
+    public async Task UpdateExternalRef_with_null_sends_an_explicit_null()
+    {
+        var srv = Server(Ok(new { id = Demand, external_ref = (string?)null }));
+        var result = await Client(srv).Demands.UpdateExternalRefAsync(Demand, null);
+        Assert.Null(result.ExternalRef);
+        var body = JObject.Parse(srv.Calls[0].Body);
+        Assert.True(body.ContainsKey("external_ref"), srv.Calls[0].Body);
+        Assert.Equal(JTokenType.Null, body["external_ref"]!.Type);
+    }
+
+    [Theory]
+    [InlineData("EXTERNAL_REF_INVALID")]
+    [InlineData("EXTERNAL_REF_TOO_LONG")]
+    public async Task UpdateExternalRef_raises_the_coded_error(string code)
+    {
+        var srv = Server(Error(400, code));
+        var err = await Assert.ThrowsAsync<ImzalaError>(() => Client(srv).Demands.UpdateExternalRefAsync(Demand, Ref));
+        Assert.Equal(code, err.Code);
+        Assert.Single(srv.Calls);
+    }
+
+    [Theory]
+    [InlineData("EXTERNAL_REF_INVALID")]
+    [InlineData("EXTERNAL_REF_TOO_LONG")]
+    public void External_ref_error_codes_are_catalogued(string code)
+    {
+        Assert.True(ErrorCodes.IsKnown(code));
+        var text = ErrorCodes.Describe(code)!;
+        Assert.Contains("Takip numarası", text);
+        Assert.DoesNotContain("\u2014", text);
+    }
+
+    [Fact]
+    public async Task List_sends_the_external_ref_filter_only_when_set()
+    {
+        var empty = Ok(new { demands = Array.Empty<object>(), total = 0, page = 1, limit = 20 });
+        var srv = Server(empty, empty, empty);
+        await Client(srv).Demands.ListAsync(externalRef: Ref);
+        await Client(srv).Demands.ListAsync(archived: DemandArchiveFilter.Only, externalRef: Ref);
+        await Client(srv).Demands.ListAsync();
+        Assert.Contains("external_ref=" + Ref, srv.Calls[0].Uri);
+        Assert.Contains("external_ref=" + Ref, srv.Calls[1].Uri);
+        Assert.Contains("archived=only", srv.Calls[1].Uri);
+        Assert.DoesNotContain("external_ref=", srv.Calls[2].Uri);
     }
 }

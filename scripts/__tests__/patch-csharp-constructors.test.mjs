@@ -36,6 +36,8 @@ for (const shape of ['old', 'new']) test(`preserves published constructor ABI fo
   sources.forEach((s, index) => {
     const [model, count] = models[index]; const signature = s.match(new RegExp('public ' + model + '\\(([^\\n]*)\\)'))[1];
     assert.equal((signature.match(/ = /g) ?? []).length, count);
+    // API 1.18.0 external_ref must stay out of the constructor (it would shift later positional arguments).
+    assert.equal(signature.includes('externalRef'), false);
     for (const prop of collection) {
       assert.equal(signature.toLowerCase().includes(prop.toLowerCase()), false);
       if (shape === 'new') assert.match(s, new RegExp('public [^\\n]* ' + prop + ' \\{ get; set; \\}'));

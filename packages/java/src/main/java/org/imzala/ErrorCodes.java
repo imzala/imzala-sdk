@@ -155,6 +155,12 @@ public final class ErrorCodes {
         "Numaratörü seçilmemiş ya da kullanılamayan (silinmiş, arşivlenmiş) bir numaratör alanı içeren sözleşme oluşturulamadı ya da gönderilemedi, kredi düşülmedi, davet gönderilmedi. Oluşturmada sözleşme taslakta kalır. Panelden geçerli bir numaratör seçip taslağı gönderin; aynı isteği tekrarlamayın.");
     m.put("CONTRACT_NUMBER_SEQUENCE_COLLISION",
         "Numaratörün sıradaki numaraları daha önce verilmiş numaralarla çakışıyor; sözleşme gönderilmedi, kredi düşülmedi, davet gönderilmedi. Oluşturmada kayıt açılmaz; numaratörün sıradaki değerini panelden ileri alıp yeniden deneyin. Yanıtta sözleşme kimliği varsa oluşturmayı tekrarlamayın, taslağı gönderin.");
+    m.put("EXTERNAL_REF_INVALID",
+        "Takip numarası (external_ref) geçersiz: metin değil ya da satır sonu, sekme, kontrol veya görünmez yön karakteri içeriyor, ya da gövde PATCH ucunda yalnız external_ref anahtarını içermiyor. Sözleşme oluşturulmadı ya da değiştirilmedi, kredi düşülmedi. Değeri düzeltip yeniden deneyin.");
+    m.put("EXTERNAL_REF_TOO_LONG",
+        "Takip numarası (external_ref) 255 karakteri aşıyor. Sözleşme oluşturulmadı ya da değiştirilmedi, kredi düşülmedi. Değeri kısaltıp yeniden deneyin.");
+    m.put("INVALID_FILTER",
+        "Liste filtresi geçersiz; yanıttaki param alanı reddedilen parametreyi gösterir. Değeri düzeltip yeniden deneyin.");
     m.put("INVALID_CHANNELS",
         "channels boş ya da email/sms dışında bir değer içeriyor.");
     m.put("MAX_SMS_REMINDERS_REACHED",

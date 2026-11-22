@@ -55,6 +55,12 @@ export interface UploadDemandParams {
   title?: string;
   description?: string;
   /**
+   * Your own record number for the demand (for example an order number), at
+   * most 255 characters, not unique. Not a substitute for `idempotencyKey`.
+   * No personal data (ID number, e-mail, phone).
+   */
+  externalRef?: string;
+  /**
    * Makes the upload safe to retry: a second request with the same key does
    * not create a second demand. With a key, one retry is made after a 429.
    */

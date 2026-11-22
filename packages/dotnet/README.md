@@ -121,7 +121,7 @@ Tüm metodlar `{ success, data }` zarfını açar ve `data`'yı döndürür; hat
 | `Demands.CreateAsync(CreateDemandRequest body)` / `CreateAsync(body, string? idempotencyKey)` | Şablondan sözleşme oluştur + imza daveti gönder (`dispatchNotifications: false` ile sessiz taslak) | Anahtar varsa 429'da 1 kez |
 | `Demands.CreateBulkAsync(ApiV1DemandsBulkPostRequest body)` | Tek istekte en çok 10 sözleşme; her satır bağımsız, `Failed` sayısını ve her satırın durumunu kontrol edin | ❌ POST |
 | `Demands.UploadDocumentAsync(UploadDemandParams request)` | Şablonsuz, dosya yükleyerek sözleşme (1 PDF/DOC ya da 1-20 görsel) | Anahtar varsa 429'da 1 kez |
-| `Demands.ListAsync(status?, q?, from?, to?, templateId?, page?, limit?, sort?)` / `Demands.ListAsync(DemandArchiveFilter archived, ...)` | Sözleşme listesi (counts-only, taraf PII'siz); `sort` biçimi `alan:yön` (ör. `createdAt:desc`); arşiv filtresi ikinci aşırı yüklemeyle verilir (`Include` / `Exclude` / `Only`) | ✅ GET |
+| `Demands.ListAsync(status?, q?, from?, to?, templateId?, page?, limit?, sort?, ct, externalRef?)` / `Demands.ListAsync(DemandArchiveFilter archived, ...)` (`externalRef`: takip numarasına göre tam eşleşme, adlandırılmış argümanla verin) | Sözleşme listesi (counts-only, taraf PII'siz); `sort` biçimi `alan:yön` (ör. `createdAt:desc`); arşiv filtresi ikinci aşırı yüklemeyle verilir (`Include` / `Exclude` / `Only`) | ✅ GET |
 | `Demands.GetAsync(Guid id)` | Sözleşme detayı + taraf imza durumu (maskeli) | ✅ GET |
 | `Demands.GetPdfAsync(Guid id)` | İmzalı sözleşme PDF'i → `byte[]` | GET (binary) |
 | `Demands.GetDocumentPdfAsync(Guid id, Guid documentId)` | Çok belgeli zarfta tek belgenin imzalı PDF'i → `byte[]` | GET (binary) |
@@ -133,6 +133,7 @@ Tüm metodlar `{ success, data }` zarfını açar ve `data`'yı döndürür; hat
 | `Demands.AddItemsAsync(Guid id, UpsertItemsRequest body)` | Sayfa alanlarını (imza/form) yerleştir (`PAGE_ID_REQUIRED`, `INVALID_ITEM_TYPE`) | ❌ POST |
 | `Demands.UpdateStampAsync(Guid id, int itemId, PatchStampItemRequest body)` | Tek bir kaşe alanını `StampData` ile doldur (kısmi güncelleme: `null` bırakılan özellik gönderilmez ve korunur, `""` alanı kaldırır; `DEMAND_PARTIALLY_SIGNED`) | ❌ PATCH |
 | `Demands.UpdateTermAsync(Guid id, ContractTermUpdate update)` | Süre ve yenileme takibini güncelle (kısmi: yalnız set edilen özellikler gönderilir, `Clear` listesindeki alanlar temizlenir, diğerleri korunur; `TERM_INVALID`, `DEMAND_ARCHIVED`) | ❌ PATCH |
+| `Demands.UpdateExternalRefAsync(Guid id, string? externalRef)` | Takip numarasını (`external_ref`) yaz ya da `null` ile temizle (en fazla 255 karakter, benzersiz değil; kişisel veri yazmayın; `EXTERNAL_REF_INVALID`, `EXTERNAL_REF_TOO_LONG`) | ❌ PATCH |
 | `Demands.ArchiveAsync(Guid id)` / `Demands.UnarchiveAsync(Guid id)` | Tamamlanmış, iptal edilmiş veya süresi dolmuş sözleşmeyi arşivle / arşivden çıkar (durum değişmez; arşivdeki sözleşme değiştirilemez ve silinemez) | ❌ POST |
 | `Demands.SendReminderAsync(Guid id, TriggerReminderRequest? body)` | İmzalamamış taraflara hatırlatma (5 dk pencerede `RATE_LIMITED`, `Force = true` aşar) | ❌ POST |
 | `Demands.DispatchAsync(Guid id)` / `DispatchAsync(id, bool)` / `DispatchAsync(id, string sendInvitations)` | Sessiz hazırlanmış sözleşmeyi yayına al, davetleri gönder | ❌ POST |
@@ -142,6 +143,8 @@ Tüm metodlar `{ success, data }` zarfını açar ve `data`'yı döndürür; hat
 var list = await imzala.Demands.ListAsync(status: "PENDING", limit: 20);
 
 // İptal
+await imzala.Demands.ListAsync(externalRef: "SIP-2026-00042"); // takip numarasıyla bul
+await imzala.Demands.UpdateExternalRefAsync(id, "SIP-2026-00043");
 await imzala.Demands.CancelAsync(id, reason: "Anlaşma değişti");
 
 // Tekil tarafa daveti tekrar gönder
@@ -329,7 +332,7 @@ Her iki metod da yalnızca `Status == COMPLETED` sözleşmeler için sonuç üre
 
 1. **Okumalar (GET):** `Templates.ListAsync/GetAsync/UsageAsync/ListAllAsync`, `Demands.ListAsync/GetAsync/GetTimelineAsync`, `FieldTemplates.ListAsync/GetAsync`, `Contacts.ListAsync/ListAllAsync`, `Timestamps.ListAsync/GetAsync`, `Reports.GetAsync`, `Demands.Documents.ListAsync` ve `MeAsync` `429` veya `5xx` aldığında en çok `maxRetries` kez (varsayılan 2) jitter'lı exponential backoff ile yeniden denenir. `0` kapatır. Başka her durum (400/401/404/409/422/...) hemen fırlatılır. Binary indirmeler (`GetPdfAsync` / `GetDocumentPdfAsync` / `GetCertificateAsync`) ham akış döndürdükleri için bu kapsamda değildir.
 2. **`Idempotency-Key` ile gönderilen yazmalar:** `Demands.CreateAsync(body, idempotencyKey)`, `UploadDocumentAsync` (`UploadDemandParams.IdempotencyKey`), `Timestamps.CreateAsync` (`CreateTimestampParams.IdempotencyKey`) ve `Demands.Documents.UploadAsync` bir 429 sonrasında **tam bir kez** yeniden denenir; sunucu aynı anahtar için ikinci kayıt oluşturmaz. İstek (dosya akışları dahil) tekrar için yeniden kurulur, tüketilmiş bir akış boş gönderilmez. İkinci 429, 5xx ve diğer tüm hatalar doğrudan fırlatılır. Anahtar verilmezse tek denemedir. `maxRetries` bu kuralı etkilemez.
-3. **Diğer yazmalar hiç yeniden denenmez:** `CreateBulkAsync`, `Contacts.CreateAsync`, `DispatchAsync`, `SendReminderAsync`, `CancelAsync`, `ResendPartyAsync`, `DeleteAsync`, `AddItemsAsync`, `UpdateStampAsync`, `UpdateTermAsync`, `ArchiveAsync`, `UnarchiveAsync`, `Templates.UpdateAsync/DeleteAsync`, `Embed.CreateSessionAsync` ve zarf belgesi `CreateAsync/UpdateAsync/DeleteAsync/ReorderAsync/SetAssignmentsAsync`. Tekrarlanan bir `CreateBulkAsync` ikinci bir toplu iş, tekrarlanan bir `SendReminderAsync` ikinci bir SMS/e-posta üretir.
+3. **Diğer yazmalar hiç yeniden denenmez:** `CreateBulkAsync`, `Contacts.CreateAsync`, `DispatchAsync`, `SendReminderAsync`, `CancelAsync`, `ResendPartyAsync`, `DeleteAsync`, `AddItemsAsync`, `UpdateStampAsync`, `UpdateTermAsync`, `UpdateExternalRefAsync`, `ArchiveAsync`, `UnarchiveAsync`, `Templates.UpdateAsync/DeleteAsync`, `Embed.CreateSessionAsync` ve zarf belgesi `CreateAsync/UpdateAsync/DeleteAsync/ReorderAsync/SetAssignmentsAsync`. Tekrarlanan bir `CreateBulkAsync` ikinci bir toplu iş, tekrarlanan bir `SendReminderAsync` ikinci bir SMS/e-posta üretir.
 
 ```csharp
 var imzala = new Imzala(apiKey, maxRetries: 2, retryBaseDelayMs: 300); // varsayılanlar
@@ -442,7 +445,8 @@ Sözleşme, şablon ve Alan Şablonu listelerinde `limit` üst sınırı 100'dü
 
 | Imzala (NuGet) | Konuştuğu API | Durum |
 |---|---|---|
-| 1.2.1 | v1 (`1.17.5`) | Güncel: hesaplanan gün alanı açıklaması, 90 MB yükleme sınırı, `RENDER_BUSY` hata kodu, belge toplama geçmiş olayları ve 1.2.0'ın tüm yüzeyi |
+| 1.3.0 | v1 (`1.18.0`) | Güncel: sözleşme takip numarası (`external_ref`): oluştururken, listede `external_ref` filtresiyle ve `Demands.UpdateExternalRefAsync` ile; `EXTERNAL_REF_INVALID`, `EXTERNAL_REF_TOO_LONG` ve `INVALID_FILTER` hata kodları ve 1.2.1'in tüm yüzeyi |
+| 1.2.1 | v1 (`1.17.5`) | Desteklenir: hesaplanan gün alanı açıklaması, 90 MB yükleme sınırı, `RENDER_BUSY` hata kodu, belge toplama geçmiş olayları ve 1.2.0'ın tüm yüzeyi |
 | 1.2.0 | v1 (`1.17.0`) | Desteklenir: sözleşme numarası (`contract_numbers`), `PARTY_PHONE_MISSING` ve `CONTRACT_NUMBER_SEQUENCE_COLLISION` hata kodları, onaylayan kredisi kuralı, `demand.dispatched` webhook olayı, hatırlatmada kredi kontrolü, `DISPATCH_PREPARATION_FAILED` ve `CREDIT_CHECK_FAILED` hata kodları ve 1.1.0'ın tüm yüzeyi |
 | 1.1.0 | v1 (`1.12.0`) | Desteklenir: taraf bazında telefon doğrulaması (`require_phone_verification`) ve 1.0.0'ın tüm yüzeyi |
 | 1.0.0 | v1 (`1.11.1`) | Desteklenir: Belge Toplama ayarları, süre ve yenileme takibi, arşivleme, `contract.*` webhook olayları, imza yöntemi listesi ve sırası, kaşe verisi, belge başına değişkenler |

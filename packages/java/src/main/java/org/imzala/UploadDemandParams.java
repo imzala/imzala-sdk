@@ -11,6 +11,7 @@ public final class UploadDemandParams {
   private List<Integer> order;
   private String title;
   private String description;
+  private String externalRef;
   private String idempotencyKey;
   private UUID fieldTemplateId;
   private String onAnchorMiss;
@@ -45,6 +46,16 @@ public final class UploadDemandParams {
 
   public UploadDemandParams description(String description) {
     this.description = description;
+    return this;
+  }
+
+  /**
+   * Your own record number for the demand (for example an order number), at
+   * most 255 characters, not unique. Not a substitute for an idempotency
+   * key. No personal data (ID number, e-mail, phone).
+   */
+  public UploadDemandParams externalRef(String externalRef) {
+    this.externalRef = externalRef;
     return this;
   }
 
@@ -122,6 +133,10 @@ public final class UploadDemandParams {
 
   public String getDescription() {
     return description;
+  }
+
+  public String getExternalRef() {
+    return externalRef;
   }
 
   public String getIdempotencyKey() {

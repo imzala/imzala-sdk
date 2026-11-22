@@ -196,7 +196,7 @@ class ErrorCodesTest {
   @Test
   void same_code_set_as_the_node_catalogue() {
     assertEquals(new TreeSet<>(nodeCatalogue().keySet()), new TreeSet<>(ErrorCodes.CODES.keySet()));
-    assertEquals(120, ErrorCodes.CODES.size());
+    assertEquals(123, ErrorCodes.CODES.size());
   }
 
   @Test

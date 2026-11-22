@@ -176,6 +176,17 @@ IMZALA_ERROR_CODES: Dict[str, str] = {
         "numaratörün sıradaki değerini panelden ileri alıp yeniden deneyin. Yanıtta sözleşme "
         "kimliği varsa oluşturmayı tekrarlamayın, taslağı gönderin."
     ),
+    "EXTERNAL_REF_INVALID": (
+        "Takip numarası (external_ref) geçersiz: metin değil ya da satır sonu, sekme, kontrol veya "
+        "görünmez yön karakteri içeriyor, ya da gövde PATCH ucunda yalnız external_ref anahtarını "
+        "içermiyor. Sözleşme oluşturulmadı ya da değiştirilmedi, kredi düşülmedi. Değeri düzeltip "
+        "yeniden deneyin."
+    ),
+    "EXTERNAL_REF_TOO_LONG": (
+        "Takip numarası (external_ref) 255 karakteri aşıyor. Sözleşme oluşturulmadı ya da "
+        "değiştirilmedi, kredi düşülmedi. Değeri kısaltıp yeniden deneyin."
+    ),
+    "INVALID_FILTER": "Liste filtresi geçersiz; yanıttaki param alanı reddedilen parametreyi gösterir. Değeri düzeltip yeniden deneyin.",
     "INVALID_CHANNELS": "channels boş ya da email/sms dışında bir değer içeriyor.",
     "MAX_SMS_REMINDERS_REACHED": "Sözleşme için SMS hatırlatma üst sınırına ulaşıldı.",
     "ENVELOPE_NOT_DISPATCHED": "Çok belgeli zarf henüz gönderilmedi; önce POST /demands/{id}/dispatch çağırın.",
