@@ -306,10 +306,10 @@
                there are the Sonatype Central Portal user token
                (SONATYPE_USERNAME/SONATYPE_PASSWORD secrets), NOT a legacy
                OSSRH account password.
-               autoPublish=false: CI uploads + validates the bundle, but a
-               human still clicks "Publish" in central.sonatype.com for
-               each release — flip to true only once the release process
-               has been exercised a few times without surprises. -->
+               autoPublish=true (28 Kas 2026, kurucu kararı): 1.2.0 ve 1.3.0
+               elle "Publish" ile sorunsuz çıktı; artık CI yükleyip doğruladıktan
+               sonra portal kendisi yayınlar. Central'da sürüm geri alınamaz:
+               güvence publish.yml'deki dry_run koşusu ve testlerdir. -->
           <plugin>
             <groupId>org.sonatype.central</groupId>
             <artifactId>central-publishing-maven-plugin</artifactId>
@@ -321,7 +321,7 @@
             <extensions>true</extensions>
             <configuration>
               <publishingServerId>central</publishingServerId>
-              <autoPublish>false</autoPublish>
+              <autoPublish>true</autoPublish>
             </configuration>
           </plugin>
         </plugins>
