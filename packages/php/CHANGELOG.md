@@ -2,6 +2,15 @@
 
 Bu paket [Semantic Versioning](https://semver.org/lang/tr/) izler. API sürüm uyumu için README'deki "Sürüm uyumu" tablosuna bakın.
 
+## 1.3.1
+
+Konuştuğu API: v1 `1.18.10`. 1.3.0'dan yükseltme kod değişikliği gerektirmez; istek ve yanıt şekli değişmedi, operasyon eklenmedi ya da kaldırılmadı. Yalnız açıklamalar güncellendi.
+
+- Sözleşme silme (`DELETE /api/v1/demands/{id}`): sözleşmeye bağlı belge talepleri, bağlantıları, taraflardan toplanan belgeler ve kimlik belgesi kopyaları da silinir; işlem geri alınamaz.
+- Arşivleme (`POST /api/v1/demands/{id}/archive`): sözleşmeye bağlı açık belge talepleri kapanır (yükleme ve karar bekleyen talepler iptal edilir, bağlantıları geçersizleşir). Yüklenmiş belgeler ve kimlik belgesi kopyaları silinmez, saklama süreleri değişmez; arşivden çıkarmak talepleri yeniden açmaz.
+- Sözleşme geçmişi (`GET /api/v1/demands/{id}/timeline`) `event_type` listesine `REJECTION_REOPENED` eklendi: gönderen kurum, tarafın reddettiği sözleşmeyi aynı metinle yeniden imzaya gönderdi; önceki `REJECTED` olayı yerinde kalır. Alan açık metindir; tanımadığınız değerleri olduğu gibi gösterin.
+- Gönderim (`POST /api/v1/demands/{demandId}/dispatch`): aynı sözleşmeye 30 saniye içinde gelen ikinci istek yeni davet üretmez. Eşzamanlı iki istekte davet yalnız birinden gider; yanıtlardan biri `dispatched: true` ile birlikte `invitations.sent: 0` dönebilir. `dispatch` belgesine bu not eklendi.
+
 ## 1.3.0
 
 Konuştuğu API: v1 `1.18.0`. 1.2.x'ten yükseltme facade kullanan kod için değişiklik gerektirmez; istek ve yanıt şekli değişmedi, yalnız eklemeler var.

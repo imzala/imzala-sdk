@@ -51,7 +51,9 @@ public sealed class DemandsResource
     /// Sends the demand for signing: reconciles credit, moves a <c>DRAFT</c> to
     /// <c>PENDING</c> and sends invitations. This is where credit is charged; the
     /// <see cref="Documents"/> methods charge nothing. Calling it again for a demand
-    /// that is already out charges nothing more (<c>Dispatched == false</c>). Throws
+    /// that is already out charges nothing more (<c>Dispatched == false</c>). A second
+    /// call within 30 seconds sends no new invitations; when two calls overlap, one of
+    /// them can return <c>Dispatched == true</c> with <c>Invitations.Sent == 0</c>. Throws
     /// for <c>DISPATCH_NO_PARTIES</c>, <c>DISPATCH_TOO_MANY</c>,
     /// <c>QES_NOT_SUPPORTED_MULTI_DOCUMENT</c>, <c>INSUFFICIENT_CREDITS</c> and
     /// others. No idempotency key, so never retried, not even after a 429. POST.

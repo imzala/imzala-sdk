@@ -62,7 +62,10 @@ final class DemandsResource
      * to {@code PENDING} and sends invitations. This is where credit is
      * charged; the {@see self::documents()} methods charge nothing. Calling
      * it again for a demand that is already out charges nothing more
-     * ({@code dispatched: false}). Throws for {@code DISPATCH_NO_PARTIES},
+     * ({@code dispatched: false}). A second call within 30 seconds sends no
+     * new invitations; when two calls overlap, one of them can return
+     * {@code dispatched: true} with {@code invitations.sent: 0}. Throws for
+     * {@code DISPATCH_NO_PARTIES},
      * {@code DISPATCH_TOO_MANY}, {@code QES_NOT_SUPPORTED_MULTI_DOCUMENT},
      * {@code INSUFFICIENT_CREDITS} and others. No idempotency key, so never
      * retried, not even after a 429. POST.

@@ -434,7 +434,8 @@ Sözleşme, şablon ve Alan Şablonu listelerinde `limit` üst sınırı 100'dü
 
 | imzala (PyPI) | Konuştuğu API | Durum |
 |---|---|---|
-| 1.3.0 | v1 (`1.18.0`) | Güncel: sözleşme takip numarası (`external_ref`): oluştururken, listede `external_ref` filtresiyle ve `demands.update_external_ref` ile; `EXTERNAL_REF_INVALID`, `EXTERNAL_REF_TOO_LONG` ve `INVALID_FILTER` hata kodları ve 1.2.1'in tüm yüzeyi |
+| 1.3.1 | v1 (`1.18.10`) | Güncel: açıklama güncellemeleri (silme ve arşivlemede belge talepleri, `REJECTION_REOPENED` geçmiş olayı, tekrarlanan gönderim isteği) ve 1.3.0'ın tüm yüzeyi |
+| 1.3.0 | v1 (`1.18.0`) | Desteklenir: sözleşme takip numarası (`external_ref`): oluştururken, listede `external_ref` filtresiyle ve `demands.update_external_ref` ile; `EXTERNAL_REF_INVALID`, `EXTERNAL_REF_TOO_LONG` ve `INVALID_FILTER` hata kodları ve 1.2.1'in tüm yüzeyi |
 | 1.2.1 | v1 (`1.17.5`) | Desteklenir: hesaplanan gün alanı açıklaması, 90 MB yükleme sınırı, `RENDER_BUSY` hata kodu, belge toplama geçmiş olayları ve 1.2.0'ın tüm yüzeyi |
 | 1.2.0 | v1 (`1.17.0`) | Desteklenir: sözleşme numarası (`contract_numbers`), `PARTY_PHONE_MISSING` ve `CONTRACT_NUMBER_SEQUENCE_COLLISION` hata kodları, onaylayan kredisi kuralı, `demand.dispatched` webhook olayı, hatırlatmada kredi kontrolü, `DISPATCH_PREPARATION_FAILED` ve `CREDIT_CHECK_FAILED` hata kodları ve 1.1.0'ın tüm yüzeyi |
 | 1.1.0 | v1 (`1.12.0`) | Desteklenir: taraf bazında telefon doğrulaması (`require_phone_verification`) ve 1.0.0'ın tüm yüzeyi |

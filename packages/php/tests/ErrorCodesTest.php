@@ -62,6 +62,7 @@ final class ErrorCodesTest extends TestCase
         'DOCUMENT_APPROVED' => 'timeline event_type value',
         'DOCUMENT_REJECTED' => 'timeline event_type value',
         'DOCUMENT_NOTICE_SENT' => 'timeline event_type value',
+        'REJECTION_REOPENED' => 'timeline event_type value',
         'FIXED_TERM' => 'renewal_type value',
     ];
 

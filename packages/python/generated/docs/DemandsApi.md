@@ -233,9 +233,14 @@ uçları (`/documents*`) ise gönderim beklemeden kullanılabilir.
 **Kredi:** tek tahsilat noktası burasıdır (`reconcileDemandSigningCost`).
 Belge CRUD/yükleme uçları kredi düşmez. Mutabakat **idempotent**tir:
 sözleşme zaten yayınlanmışsa (`dispatched: false` döner) fark 0
-olduğu için tekrar tahsilat YAPILMAZ — ama davet fazı yine çalışır
-(bkz. `v1ResendRateLimiter`, `/parties/{partyId}/resend` ile AYNI
-dakika-bazlı freni paylaşır).
+olduğu için tekrar tahsilat YAPILMAZ — ama son gönderimden 30 saniye
+sonra gelen istekte davet fazı yine çalışır (bkz. `v1ResendRateLimiter`,
+`/parties/{partyId}/resend` ile AYNI dakika-bazlı freni paylaşır).
+
+**Tekrarlanan istek:** aynı sözleşmeye 30 saniye içinde gelen ikinci
+gönderim isteği yeni davet üretmez. Eşzamanlı iki istekte davet yalnız
+birinden gider; bu durumda yanıtlardan biri `dispatched: true` ile
+birlikte `invitations.sent: 0` dönebilir.
 
 
 ### Example
@@ -1093,6 +1098,10 @@ damgası ekler ve arşivlenen sözleşmeyi salt-okunur yapar
 (`PATCH .../term` gibi mutasyonlar 409
 `DEMAND_ARCHIVED` ile reddedilir; `GET` uçları etkilenmez). Yalnız
 tamamlanmış, iptal edilmiş veya süresi dolmuş sözleşmeler arşivlenebilir.
+Arşivlemede sözleşmeye bağlı açık belge talepleri kapanır: yükleme
+bekleyen ve karar bekleyen talepler iptal edilir, bağlantıları
+geçersizleşir. Yüklenmiş belgeler ve kimlik belgesi kopyaları silinmez,
+saklama süreleri değişmez. Arşivden çıkarmak talepleri yeniden açmaz.
 Zaten arşivliyse idempotent (200, mevcut `archived_at` ile).
 
 
@@ -1436,7 +1445,9 @@ Name | Type | Description  | Notes
 
 Sözleşme sil (yalnızca tamamlanmamış)
 
-Tamamlanmamış sözleşmeyi ve ilişkili tüm verilerini siler. 🔴
+Tamamlanmamış sözleşmeyi ve ilişkili tüm verilerini siler. Sözleşmeye
+bağlı belge talepleri, bağlantıları, taraflardan toplanan belgeler ve
+kimlik belgesi kopyaları da silinir; bu işlem geri alınamaz. 🔴
 Tamamlanmış (COMPLETED) sözleşme API'den SİLİNEMEZ (imzalı belge +
 denetim izi kaybı geri alınamaz) → 409 `DEMAND_COMPLETED`.
 Arşivlenmiş sözleşme de silinemez → 409 `DEMAND_ARCHIVED`; önce
@@ -2438,7 +2449,9 @@ belgeyi yükledi), `DOCUMENT_APPROVED` (tarafın yüklediği belge kabul
 edildi), `DOCUMENT_REJECTED` (tarafın yüklediği belge kabul edilmedi),
 `DOCUMENT_NOTICE_SENT` (belge kararı bildirimi tarafa SMS ya da e-posta
 ile gönderildi; gönderim, sağlayıcıya iletildiğini gösterir, teslim
-edildiğini göstermez).
+edildiğini göstermez), `REJECTION_REOPENED` (gönderen kurum, tarafın
+reddettiği sözleşmeyi aynı metinle yeniden imzasına gönderdi; önceki
+`REJECTED` olayı yerinde kalır).
 Liste ileride genişleyebilir; tanımadığınız değeri yok saymanız önerilir.
 
 

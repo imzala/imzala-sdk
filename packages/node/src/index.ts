@@ -511,7 +511,9 @@ class DemandsResource {
    * Sends the demand for signing: reconciles credit, moves a `DRAFT` to
    * `PENDING` and sends invitations. This is where credit is charged; the
    * `documents` methods charge nothing. Calling it again for a demand that is
-   * already out charges nothing more (`dispatched: false`). Throws for
+   * already out charges nothing more (`dispatched: false`). A second call
+   * within 30 seconds sends no new invitations; when two calls overlap, one
+   * of them can return `dispatched: true` with `invitations.sent: 0`. Throws for
    * `DISPATCH_NO_PARTIES`, `DISPATCH_TOO_MANY`,
    * `QES_NOT_SUPPORTED_MULTI_DOCUMENT`, `INSUFFICIENT_CREDITS` and others.
    * No idempotency key, so never retried, not even after a 429. POST.

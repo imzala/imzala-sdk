@@ -570,6 +570,9 @@ class DemandsResource:
         to `PENDING` and sends invitations. This is where credit is charged;
         the `documents` methods charge nothing. Calling it again for a demand
         that is already out charges nothing more (`dispatched` is false).
+        A second call within 30 seconds sends no new invitations; when two
+        calls overlap, one of them can return `dispatched` true with
+        `invitations.sent` 0.
 
         `send_invitations` narrows the channels; omitted means the server
         default (invitations on). `False`, `"false"`, `"0"`, `"off"`, `"no"`,

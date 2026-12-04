@@ -88,6 +88,7 @@ class ErrorCodesTest {
     NOT_ERROR_CODES.put("DOCUMENT_APPROVED", "timeline event_type value");
     NOT_ERROR_CODES.put("DOCUMENT_REJECTED", "timeline event_type value");
     NOT_ERROR_CODES.put("DOCUMENT_NOTICE_SENT", "timeline event_type value");
+    NOT_ERROR_CODES.put("REJECTION_REOPENED", "timeline event_type value");
     NOT_ERROR_CODES.put("FIXED_TERM", "renewal_type value");
   }
 
