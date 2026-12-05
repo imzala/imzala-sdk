@@ -2,6 +2,10 @@
 
 Bu paket [Semantic Versioning](https://semver.org/lang/tr/) izler. API sürüm uyumu için README'deki "Sürüm uyumu" tablosuna bakın.
 
+## 1.3.2
+
+Konuştuğu API: v1 `1.18.10`. 1.3.1 ile aynı kod. npm'deki 1.3.1 paketi derlenmiş dosyalar (`dist/`) olmadan yayınlandı ve kullanılamaz; bu sürüm onu düzeltir. 1.3.1 kurduysanız 1.3.2'ye yükseltin. `prepublishOnly` betiği eklendi: paket yayından önce her zaman derlenir.
+
 ## 1.3.1
 
 Konuştuğu API: v1 `1.18.10`. 1.3.0'dan yükseltme kod değişikliği gerektirmez; istek ve yanıt şekli değişmedi, operasyon eklenmedi ya da kaldırılmadı. Yalnız açıklamalar güncellendi.
