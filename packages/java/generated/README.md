@@ -2,15 +2,15 @@
 
 imzala External API
 
-- API version: 1.18.10
+- API version: 1.19.5
 
-- Build date: 2026-12-04T19:44:32.899847+03:00[Europe/Istanbul]
+- Build date: 2026-12-13T09:37:43.804554+03:00[Europe/Istanbul]
 
 - Generator version: 7.23.0
 
-imzala.org dış API'si — şablondan sözleşme oluşturma ve takip.
+imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-**Sürüm:** 1.18.10 · **Son güncelleme:** 2026-12-04
+**Sürüm:** 1.19.5 · **Son güncelleme:** 2026-12-13
 
 ## Auth
 Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -27,9 +27,9 @@ gerekmez.
 ## Multi-Party Variables (parti-bazlı ve ortak field'lar)
 `POST /api/v1/demands` payload'ında iki tip \"variables\" alanı vardır:
 
-- `party_mapping[i].variables` — **bu partiye ait** field'lar
+- `party_mapping[i].variables`: **bu partiye ait** field'lar
   (örn. Kira sözleşmesinde Kiraya Veren'in `address`, `iban` field'ları)
-- `variables` (root) — **partilerden bağımsız** field'lar
+- `variables` (root): **partilerden bağımsız** field'lar
   (örn. `kira_baslangic_tarihi`, `kira_bedeli`)
 
 Resolution sırası:
@@ -44,7 +44,7 @@ endpoint'i aynı bilgiyi JSON olarak döner.
 ## Sessiz Başarısızlık Yok
 `POST /api/v1/demands` cevabında `variables_ignored` array'ı, gönderdiğiniz
 ama şablonda eşleşmeyen slug'ları listeler. Boş olmadığında yazım hatası
-yapmışsınız demektir — log'ta veya dashboard'da kontrol edin.
+yapmışsınız demektir: log'ta veya dashboard'da kontrol edin.
 
 ## Onaylayan (onay adımı)
 Şablonda bir taraf **Onaylayan** olarak işaretlenmişse, o şablondan
@@ -138,7 +138,7 @@ görünür (request body, response body, headers, status code, süre).
 ## Hatırlatma Sistemi
 İmzalanmamış taraflara hatırlatma SMS/e-posta'sı **iki yolla** gönderilir:
 
-**1. Otomatik (scheduled) hatırlatmalar — şablona/sözleşmeye gömülü**
+**1. Otomatik (scheduled) hatırlatmalar: şablona/sözleşmeye gömülü**
 
 Şablon (Template) seviyesinde `reminder_settings` (interval saatleri,
 max sayısı, kanallar) tanımlayabilirsiniz. Şablondan demand oluştururken
@@ -152,7 +152,7 @@ ve BullMQ worker'ı zamanı geldiğinde sessiz şekilde hatırlatır.
   ezer, sadece bu demand'a uygulanır)
 - Default: `{enabled: true, intervals_hours: [48], max_reminders: 1, channels: [\"email\"]}`
 
-**2. Manuel (anlık) hatırlatma — tetikleme endpoint'i**
+**2. Manuel (anlık) hatırlatma: tetikleme endpoint'i**
 
 `POST /api/v1/demands/{id}/reminders` ile **şu an** SMS/e-posta hatırlatması
 gönderebilirsiniz. Anti-spam: Aynı sözleşme için son hatırlatmadan 5 dakika
@@ -172,7 +172,7 @@ geçmemişse 429 `RATE_LIMITED` döner; `force: true` ile override edilebilir.
   `skipped` olarak `reason: \"party_not_eligible\"` ile döner.
 
 ```bash
-# Default — SMS + e-posta birlikte (parti eligibility'sine göre)
+# Default: SMS + e-posta birlikte (parti eligibility'sine göre)
 curl -X POST https://api-prd.imzala.org/api/v1/demands/<demand_id>/reminders \\
   -H \"X-API-Key: imz_...\" \\
   -H \"Content-Type: application/json\" -d '{}'
@@ -225,7 +225,7 @@ Her istekte aşağıdaki header'lar gönderilir:
 Content-Type: application/json
 User-Agent: Imzala-Webhook/1.0
 X-Imzala-Event: <olay tipi, örn. demand.completed>
-X-Imzala-Delivery: <delivery UUID — idempotency key>
+X-Imzala-Delivery: <delivery UUID: idempotency key>
 X-Imzala-Signature-256: sha256=<HMAC-SHA256 hex>
 ```
 
@@ -241,14 +241,14 @@ Tüm olaylar aynı zarfı kullanır:
 }
 ```
 
-- `id` — `evt_<32-hex>`. Idempotency için kullanın (DB'de unique key).
+- `id`: `evt_<32-hex>`. Idempotency için kullanın (DB'de unique key).
 - `type`: yukarıdaki 12 olay tipinden biri (lowercase).
-- `created_at` — olay zamanı (ISO 8601 UTC).
-- `data` — her olaya özel (aşağıda her olay için ayrı şema).
+- `created_at`: olay zamanı (ISO 8601 UTC).
+- `data`: her olaya özel (aşağıda her olay için ayrı şema).
 
 ### İmza doğrulama (HMAC-SHA256)
 Webhook oluşturduğunuzda dashboard size `whsec_<64-hex>` formatında bir
-secret döner — **sadece bir kez gösterilir**, güvenli yere kaydedin.
+secret döner: **sadece bir kez gösterilir**, güvenli yere kaydedin.
 
 Her isteğin ham gövdesi (body) bu secret ile HMAC-SHA256 imzalanır ve
 `X-Imzala-Signature-256: sha256=<hex>` header'ında gönderilir. Doğrulama
@@ -284,8 +284,8 @@ app.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
 > framework (Express, FastAPI vs.) \"raw body\" middleware'i sağlar.
 
 ### Yeniden deneme politikası
-- **Başarı:** HTTP 2xx — delivery `SENT` olarak işaretlenir.
-- **Başarısızlık:** 2xx dışı veya bağlantı hatası — yeniden denenir.
+- **Başarı:** HTTP 2xx: delivery `SENT` olarak işaretlenir.
+- **Başarısızlık:** 2xx dışı veya bağlantı hatası: yeniden denenir.
 - **Per-attempt timeout:** 10 saniye (yapılandırılabilir env: `WEBHOOK_TIMEOUT_MS`).
 - **Maksimum deneme:** 6 (ilk + 5 retry).
 - **Backoff (exponential):** 30s → 2dk → 10dk → 30dk → 2sa.
@@ -336,7 +336,7 @@ Dashboard'da `Ayarlar -> Webhook'lar -> <webhook> -> Teslim Geçmişi`:
 2. İmzayı **timing-safe compare** ile doğrula (string equality değil).
 3. 10sn'den hızlı 2xx dön; ağır işi kuyruğa at.
 4. `_backfill: true` payload'larda side-effect'leri atla.
-5. `X-Imzala-Delivery` UUID'sini log'la — destek talebinde bizimkiyle
+5. `X-Imzala-Delivery` UUID'sini log'la: destek talebinde bizimkiyle
    eşleşmesini kolaylaştırır.
 6. HTTPS endpoint kullan; secret'i env var'da sakla, koda gömme.
 
@@ -376,7 +376,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>org.imzala</groupId>
   <artifactId>imzala-client-generated</artifactId>
-  <version>1.18.10</version>
+  <version>1.19.5</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -386,7 +386,7 @@ Add this dependency to your project's POM:
 Add this dependency to your project's build file:
 
 ```groovy
-compile "org.imzala:imzala-client-generated:1.18.10"
+compile "org.imzala:imzala-client-generated:1.19.5"
 ```
 
 ### Others
@@ -399,7 +399,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-- `target/imzala-client-generated-1.18.10.jar`
+- `target/imzala-client-generated-1.19.5.jar`
 - `target/lib/*.jar`
 
 ## Getting Started
@@ -630,6 +630,7 @@ Class | Method | HTTP request | Description
  - [ApiV1TimestampsPostRequest1](docs/ApiV1TimestampsPostRequest1.md)
  - [CodedError](docs/CodedError.md)
  - [ContactSummary](docs/ContactSummary.md)
+ - [ContactSummaryCompaniesInner](docs/ContactSummaryCompaniesInner.md)
  - [ContactSummaryCompany](docs/ContactSummaryCompany.md)
  - [ContractNumber](docs/ContractNumber.md)
  - [ContractTerm](docs/ContractTerm.md)

@@ -17,6 +17,10 @@ Name | Type | Description | Notes
 **documents** | [**\Imzala\Client\Model\DemandDocumentStatus[]**](DemandDocumentStatus.md) | Zarftaki belgelerin her biri için ayrı durum, &#x60;order&#x60; sırasıyla. Zarf genelindeki &#x60;status&#x60; alanı değişmez; bu liste hangi belgenin ne zaman tamamlandığını, hangisinin beklediğini, mühür durumunu ve her tarafın belge başına kararını ayrıca gösterir. Belge kaydı bulunmayan eski sözleşmelerde boş dizi döner. | [optional]
 **term** | [**\Imzala\Client\Model\ContractTerm**](ContractTerm.md) | Sözleşmede süre/yenileme takibi tanımlı değilse &#x60;null&#x60;. | [optional]
 **archived_at** | **\DateTime** |  | [optional]
+**template_id** | **string** | Sözleşmenin oluşturulduğu şablonun kimliği. Şablonsuz sözleşmede &#x60;null&#x60;. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz. | [optional]
+**template_version** | **int** | Sözleşme oluşturulurken şablonun sürüm numarası. Bilinmiyorsa &#x60;null&#x60;. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz. | [optional]
+**update_of_demand_id** | **string** | Bu sözleşme başka bir sözleşmenin güncellenen belgeleri için açıldıysa, doğrudan kaynak aldığı sözleşmenin kimliği; değilse &#x60;null&#x60;. Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda &#x60;null&#x60; döner. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz. | [optional]
+**update_root_demand_id** | **string** | Güncelleme zincirinin ilk sözleşmesinin kimliği; zincirde değilse &#x60;null&#x60;. Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda &#x60;null&#x60; döner. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz. | [optional]
 **contract_numbers** | [**\Imzala\Client\Model\ContractNumber[]**](ContractNumber.md) | Sözleşmeye verilmiş sözleşme numaraları. Numara yoksa boş dizi. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

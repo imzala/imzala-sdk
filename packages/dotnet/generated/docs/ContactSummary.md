@@ -23,5 +23,6 @@ Name | Type | Description | Notes
 **ArchivedAt** | **DateTime?** |  | [optional]
 **CreatedAt** | **DateTime** |  | [optional]
 **UpdatedAt** | **DateTime** |  | [optional]
+**Companies** | [**List&lt;ContactSummaryCompaniesInner&gt;**](ContactSummaryCompaniesInner.md) | Kişinin bağlı olduğu tüm şirketler (salt okunur). Ana şirket önce gelir, diğerleri bağlanma sırasıyla. &#x60;company_id&#x60; / &#x60;company&#x60; ana şirketi göstermeye devam eder. Yalnız API anahtarının çalışma alanındaki şirketler listelenir; arşivlenmiş şirketler de yer alır. Bağ ekleme ve kaldırma bu API&#39;de yoktur.  | [optional]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

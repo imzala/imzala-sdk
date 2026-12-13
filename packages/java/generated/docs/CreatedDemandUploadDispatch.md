@@ -9,6 +9,6 @@ YALNIZ istekte `send_invitations` gönderildiğinde döner. Davet gönderimi 201
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
 |**requested** | **Boolean** |  |  [optional] |
-|**sent** | **Integer** | En az bir kanaldan (SMS/e-posta/WhatsApp) davet **gönderilen taraf** sayısı — kanal sayısı DEĞİL. (&#x60;POST /api/v1/demands&#x60; yanıtındaki &#x60;dispatched&#x60; alanı kanal sayar; bu alan saymaz.)  |  [optional] |
+|**sent** | **Integer** | En az bir kanaldan (SMS/e-posta/WhatsApp) davet **gönderilen taraf** sayısı: kanal sayısı DEĞİL. (&#x60;POST /api/v1/demands&#x60; yanıtındaki &#x60;dispatched&#x60; alanı kanal sayar; bu alan saymaz.)  |  [optional] |
 |**results** | [**List&lt;CreatedDemandUploadDispatchResultsInner&gt;**](CreatedDemandUploadDispatchResultsInner.md) |  |  [optional] |
-|**error** | **String** | &#x60;DISPATCH_SKIPPED&#x60; — sözleşme satırı okunamadı, bildirim ayarları bilinmediği için hiç davet gönderilmedi. &#x60;DISPATCH_TOO_MANY&#x60; — taraf sayısı 20 sınırını aşıyor.  Bilinen değerler: DISPATCH_SKIPPED, DISPATCH_TOO_MANY. Sunucu ileride yeni değer ekleyebilir; bilinmeyen değeri hata saymayın. |  [optional] |
+|**error** | **String** | &#x60;DISPATCH_SKIPPED&#x60;: sözleşme satırı okunamadı, bildirim ayarları bilinmediği için hiç davet gönderilmedi. &#x60;DISPATCH_TOO_MANY&#x60;: taraf sayısı 20 sınırını aşıyor.  Bilinen değerler: DISPATCH_SKIPPED, DISPATCH_TOO_MANY. Sunucu ileride yeni değer ekleyebilir; bilinmeyen değeri hata saymayın. |  [optional] |

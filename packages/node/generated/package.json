@@ -1,6 +1,6 @@
 {
   "name": "@imzala/server-sdk-node",
-  "version": "1.18.10",
+  "version": "1.19.5",
   "description": "OpenAPI client for @imzala/server-sdk-node",
   "author": "OpenAPI-Generator Contributors",
   "repository": {

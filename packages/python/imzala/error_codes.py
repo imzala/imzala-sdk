@@ -196,6 +196,10 @@ IMZALA_ERROR_CODES: Dict[str, str] = {
     "ENVELOPE_MULTI_DOC_DISABLED": "Çok belgeli zarf özelliği bu hesap için henüz açık değil.",
     "SIGNING_ALREADY_STARTED": "İmza süreci başlamış zarfın belge listesi değiştirilemez.",
     "ENVELOPE_ALREADY_DISPATCHED": "Sözleşme gönderilmiş; gönderilmiş bir zarfın belge listesi değiştirilemez.",
+    "REVIEW_OPEN": "Sözleşmede panelde açık bir ekip incelemesi var; inceleme kapanana kadar belgeler değiştirilemez ve sözleşme gönderilemez.",
+    "REVIEW_CHANGED_AFTER_CLOSE": "İnceleme kapandıktan sonra belgeler değişti; göndermek için incelemeyi panelde yeniden başlatıp kapatın.",
+    "REVIEW_DISPATCH_ACK_REQUIRED": "İnceleme kapandıktan sonra belgeler değişti; göndermek için değişikliğin panelde açıkça onaylanması gerekir.",
+    "REVIEW_HASH_MISSING": "Bir belgenin içerik özeti alınamadığı için incelemede onaylanan hâliyle karşılaştırılamıyor.",
     "DOCUMENT_LIMIT_EXCEEDED": "Zarf başına en fazla 20 belge eklenebilir.",
     "QES_NOT_SUPPORTED_MULTI_DOCUMENT": (
         "Nitelikli elektronik imza birden çok belge içeren zarflarda henüz "

@@ -1,6 +1,6 @@
 # FieldLayoutPreview
 
-Kuru koşum sonucu — hiçbir yan etki üretilmemiştir.
+Kuru koşum sonucu: hiçbir yan etki üretilmemiştir.
 
 ## Properties
 

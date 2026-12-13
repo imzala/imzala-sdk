@@ -93,7 +93,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Başarılı |  -  |
 | **401** | API key geçersiz veya eksik |  -  |
-| **403** | INSUFFICIENT_SCOPE — API key&#39;de contacts:read scope yok |  -  |
+| **403** | INSUFFICIENT_SCOPE: API key&#39;de contacts:read scope yok |  -  |
 
 ## apiV1ContactsGetWithHttpInfo
 
@@ -180,7 +180,7 @@ ApiResponse<[**ApiV1ContactsGet200Response**](ApiV1ContactsGet200Response.md)>
 |-------------|-------------|------------------|
 | **200** | Başarılı |  -  |
 | **401** | API key geçersiz veya eksik |  -  |
-| **403** | INSUFFICIENT_SCOPE — API key&#39;de contacts:read scope yok |  -  |
+| **403** | INSUFFICIENT_SCOPE: API key&#39;de contacts:read scope yok |  -  |
 
 
 ## apiV1ContactsPost
@@ -256,8 +256,8 @@ public class Example {
 | **201** | Kişi oluşturuldu |  -  |
 | **400** | Geçersiz istek. Örnek hatalar: - \&quot;template_id gerekli\&quot; - \&quot;party_mapping gerekli (en az 1 taraf)\&quot; - \&quot;party_mapping[0].first_name ve last_name gerekli\&quot; - \&quot;party_mapping[0].email veya phone gerekli\&quot; - \&quot;party_mapping[0].variables object olmalı\&quot; - \&quot;party_mapping[0].variables.adres value&#39;su string|number|boolean|null olmali\&quot; - \&quot;variables object olmalı\&quot; - \&quot;template_party_id duplicate&#39;i bulundu: &lt;id&gt;\&quot;  |  -  |
 | **401** | API key geçersiz veya eksik |  -  |
-| **403** | INSUFFICIENT_SCOPE — API key&#39;de contacts:write scope yok |  -  |
-| **409** | CONTACT_DUPLICATE — aynı e-posta/telefona sahip kişi zaten var |  -  |
+| **403** | INSUFFICIENT_SCOPE: API key&#39;de contacts:write scope yok |  -  |
+| **409** | CONTACT_DUPLICATE: aynı e-posta/telefona sahip kişi zaten var |  -  |
 
 ## apiV1ContactsPostWithHttpInfo
 
@@ -335,5 +335,5 @@ ApiResponse<[**ApiV1ContactsPost201Response**](ApiV1ContactsPost201Response.md)>
 | **201** | Kişi oluşturuldu |  -  |
 | **400** | Geçersiz istek. Örnek hatalar: - \&quot;template_id gerekli\&quot; - \&quot;party_mapping gerekli (en az 1 taraf)\&quot; - \&quot;party_mapping[0].first_name ve last_name gerekli\&quot; - \&quot;party_mapping[0].email veya phone gerekli\&quot; - \&quot;party_mapping[0].variables object olmalı\&quot; - \&quot;party_mapping[0].variables.adres value&#39;su string|number|boolean|null olmali\&quot; - \&quot;variables object olmalı\&quot; - \&quot;template_party_id duplicate&#39;i bulundu: &lt;id&gt;\&quot;  |  -  |
 | **401** | API key geçersiz veya eksik |  -  |
-| **403** | INSUFFICIENT_SCOPE — API key&#39;de contacts:write scope yok |  -  |
-| **409** | CONTACT_DUPLICATE — aynı e-posta/telefona sahip kişi zaten var |  -  |
+| **403** | INSUFFICIENT_SCOPE: API key&#39;de contacts:write scope yok |  -  |
+| **409** | CONTACT_DUPLICATE: aynı e-posta/telefona sahip kişi zaten var |  -  |

@@ -14,7 +14,7 @@ API key sahibi bilgisi
 
 Çağrıyı yapan API key'in sahibi hakkında temel bilgileri döner:
 kullanıcı kimliği, e-posta, isim, aktif workspace ve kalan kredi.
-Scope gerektirmez — geçerli herhangi bir API key (hangi scope'a sahip
+Scope gerektirmez: geçerli herhangi bir API key (hangi scope'a sahip
 olursa olsun, ör. sadece `demands:read`) bu endpoint'i çağırabilir.
 
 
