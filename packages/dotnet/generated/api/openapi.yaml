@@ -7,7 +7,7 @@ info:
   description: |
     imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-    **Sürüm:** 1.19.12 · **Son güncelleme:** 2026-12-26
+    **Sürüm:** 1.19.13 · **Son güncelleme:** 2026-12-26
 
     ## Auth
     Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -339,7 +339,7 @@ info:
   license:
     name: Proprietary
   title: imzala External API
-  version: 1.19.12
+  version: 1.19.13
 servers:
 - description: Production
   url: https://api-prd.imzala.org
