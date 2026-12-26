@@ -7,7 +7,7 @@ info:
   description: |
     imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-    **Sürüm:** 1.19.5 · **Son güncelleme:** 2026-12-13
+    **Sürüm:** 1.19.11 · **Son güncelleme:** 2026-12-26
 
     ## Auth
     Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -339,7 +339,7 @@ info:
   license:
     name: Proprietary
   title: imzala External API
-  version: 1.19.5
+  version: 1.19.11
 servers:
 - description: Production
   url: https://api-prd.imzala.org
@@ -2560,7 +2560,14 @@ paths:
         ile gönderildi; gönderim, sağlayıcıya iletildiğini gösterir, teslim
         edildiğini göstermez), `REJECTION_REOPENED` (gönderen kurum, tarafın
         reddettiği sözleşmeyi aynı metinle yeniden imzasına gönderdi; önceki
-        `REJECTED` olayı yerinde kalır).
+        `REJECTED` olayı yerinde kalır), `SIGNING_ATTEMPT_REJECTED` (tarafın
+        imza denemesi imza yöntemi kontrolünde reddedildi ve imza
+        kaydedilmedi; ör. kullanılan imza yöntemi sözleşmede izinli değil ya
+        da telefonda çizilen imza doğrulanamadı. Sözleşme `PENDING` kalır,
+        taraf yeniden deneyebilir. Aynı taraf ve aynı neden için 10 dakikada
+        en fazla bir olay yazılır; `comment_text` kısa açıklamayı taşır),
+        `DELIVERY_RULE_CHANGED` (belgenin tamamlanınca teslim hedeflerine
+        ekleme ya da çıkarma yapıldı).
         Liste ileride genişleyebilir; tanımadığınız değeri yok saymanız önerilir.
       parameters:
       - explode: false
@@ -6113,7 +6120,17 @@ components:
             - `cells`: `{ cellCount, defaultSource }`
             - `date`: `{ defaultSource, defaultValue }`
             - `dropdown`/`radio`: `{ options: [{label, value}], defaultValue }`
-            - `checkbox`: `{ checkedByDefault }`
+            - `checkbox`: `{ checkedByDefault, isRequired, choiceGroup }`.
+              `choiceGroup` (opsiyonel, 1-64 karakter: harf, rakam, `_`, `-`)
+              kutuları "yalnız biri" seçeneğine çevirir: aynı sayfada, aynı
+              tarafa ait ve aynı `choiceGroup` değerini taşıyan en az iki
+              kutudan yalnız biri işaretlenebilir. Üyelerden birinde
+              `isRequired: true` varsa imzacı birini seçmek zorundadır; yoksa
+              seçim isteğe bağlıdır. Eşi olmayan tek kutu, `isRequired: true`
+              olsa da zorunlu sayılmaz. Gruptaki kutular ön işaretli
+              (`defaultValue: "true"`) ya da kilitli (`editable: false`)
+              olamaz; seçimi imzacı yapar. Geçersiz kullanım
+              `400 VALIDATION_ERROR` ile reddedilir.
             - `stamp`: `{ source, stampData, isRequired }`: `source` =
               `INLINE` | `FROM_SAVED` | `FILLER_PROVIDES`; `stampData` =
               yapılandırılmış kaşe verisi (bkz. `StampData`)

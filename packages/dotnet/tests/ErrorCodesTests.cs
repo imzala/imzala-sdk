@@ -62,6 +62,8 @@ public class ErrorCodesTests
         ["DOCUMENT_NOTICE_SENT"] = "timeline event_type value",
         ["REJECTION_REOPENED"] = "timeline event_type value",
         ["DOCUMENT_REMOVED"] = "timeline event_type value",
+        ["DELIVERY_RULE_CHANGED"] = "timeline event_type value",
+        ["SIGNING_ATTEMPT_REJECTED"] = "timeline event_type value",
         ["FIXED_TERM"] = "renewal_type value",
     };
 

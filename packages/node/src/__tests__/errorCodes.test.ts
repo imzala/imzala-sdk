@@ -39,6 +39,8 @@ const NOT_ERROR_CODES: Record<string, string> = {
   DOCUMENT_NOTICE_SENT: 'timeline event_type value',
   REJECTION_REOPENED: 'timeline event_type value',
   DOCUMENT_REMOVED: 'timeline event_type value',
+  DELIVERY_RULE_CHANGED: 'timeline event_type value',
+  SIGNING_ATTEMPT_REJECTED: 'timeline event_type value',
   OTP_SENT: 'timeline event_type value',
   OTP_VERIFIED: 'timeline event_type value',
   FROM_SAVED: 'stamp source value',

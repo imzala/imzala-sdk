@@ -8,13 +8,13 @@
     "source.branch is where the backend currently publishes the lock and public artefact. It is \"test\" until they are promoted to \"main\"; then change this one field. Override at runtime with IMZALA_UPSTREAM_BRANCH or --branch.",
     "Verify with: npm run upstream:check"
   ],
-  "version": "1.19.5",
-  "upstream_ssot_sha256": "3d81da7b6cc107a0d3e7b3a95340607df8b8579927c09913dc481e25ce417e9f",
-  "public_sha256": "0014ca3dcd9dd4eb3d5ee71b23cdf6e05676c6186b5dddda5509deeb19f5800e",
-  "fetched_at": "2026-12-13T06:36:52.858Z",
+  "version": "1.19.11",
+  "upstream_ssot_sha256": "da06596aa074a4519105410ac8d4c2d0fee122a7ea37d51b7ed31a16d7ccfa9f",
+  "public_sha256": "0728207deabcc6b9220d464a7dbefdc34edafd829ce8b6d8e29380377d42fd28",
+  "fetched_at": "2026-12-26T03:21:12.349Z",
   "source": {
     "repo": "imzala/imzala-service",
-    "commit": "83ce8265e77c74a8165f37dc3858ab53fca587fa",
+    "commit": "fd8dfccd282f1d9eec11495be6188e51defd543e",
     "branch": "test",
     "lock": "openapi/openapi.v1.lock.json",
     "spec": "openapi/openapi.v1.public.yaml"

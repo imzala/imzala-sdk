@@ -2454,7 +2454,14 @@ edildi), `DOCUMENT_REJECTED` (tarafın yüklediği belge kabul edilmedi),
 ile gönderildi; gönderim, sağlayıcıya iletildiğini gösterir, teslim
 edildiğini göstermez), `REJECTION_REOPENED` (gönderen kurum, tarafın
 reddettiği sözleşmeyi aynı metinle yeniden imzasına gönderdi; önceki
-`REJECTED` olayı yerinde kalır).
+`REJECTED` olayı yerinde kalır), `SIGNING_ATTEMPT_REJECTED` (tarafın
+imza denemesi imza yöntemi kontrolünde reddedildi ve imza
+kaydedilmedi; ör. kullanılan imza yöntemi sözleşmede izinli değil ya
+da telefonda çizilen imza doğrulanamadı. Sözleşme `PENDING` kalır,
+taraf yeniden deneyebilir. Aynı taraf ve aynı neden için 10 dakikada
+en fazla bir olay yazılır; `comment_text` kısa açıklamayı taşır),
+`DELIVERY_RULE_CHANGED` (belgenin tamamlanınca teslim hedeflerine
+ekleme ya da çıkarma yapıldı).
 Liste ileride genişleyebilir; tanımadığınız değeri yok saymanız önerilir.
 
 

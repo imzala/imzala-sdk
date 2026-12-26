@@ -2,15 +2,15 @@
 
 imzala External API
 
-- API version: 1.19.5
+- API version: 1.19.11
 
-- Build date: 2026-12-13T09:37:43.804554+03:00[Europe/Istanbul]
+- Build date: 2026-12-26T06:22:14.301637+03:00[Europe/Istanbul]
 
 - Generator version: 7.23.0
 
 imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-**Sürüm:** 1.19.5 · **Son güncelleme:** 2026-12-13
+**Sürüm:** 1.19.11 · **Son güncelleme:** 2026-12-26
 
 ## Auth
 Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -376,7 +376,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>org.imzala</groupId>
   <artifactId>imzala-client-generated</artifactId>
-  <version>1.19.5</version>
+  <version>1.19.11</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -386,7 +386,7 @@ Add this dependency to your project's POM:
 Add this dependency to your project's build file:
 
 ```groovy
-compile "org.imzala:imzala-client-generated:1.19.5"
+compile "org.imzala:imzala-client-generated:1.19.11"
 ```
 
 ### Others
@@ -399,7 +399,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-- `target/imzala-client-generated-1.19.5.jar`
+- `target/imzala-client-generated-1.19.11.jar`
 - `target/lib/*.jar`
 
 ## Getting Started
