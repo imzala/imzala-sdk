@@ -18,6 +18,10 @@ Name | Type | Description | Notes
 **documents** | [**Array&lt;DemandDocumentStatus&gt;**](DemandDocumentStatus.md) | Zarftaki belgelerin her biri için ayrı durum, &#x60;order&#x60; sırasıyla. Zarf genelindeki &#x60;status&#x60; alanı değişmez; bu liste hangi belgenin ne zaman tamamlandığını, hangisinin beklediğini, mühür durumunu ve her tarafın belge başına kararını ayrıca gösterir. Belge kaydı bulunmayan eski sözleşmelerde boş dizi döner.  | [optional] [default to undefined]
 **term** | [**ContractTerm**](ContractTerm.md) | Sözleşmede süre/yenileme takibi tanımlı değilse &#x60;null&#x60;. | [optional] [default to undefined]
 **archived_at** | **string** |  | [optional] [default to undefined]
+**template_id** | **string** | Sözleşmenin oluşturulduğu şablonun kimliği. Şablonsuz sözleşmede &#x60;null&#x60;. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.  | [optional] [default to undefined]
+**template_version** | **number** | Sözleşme oluşturulurken şablonun sürüm numarası. Bilinmiyorsa &#x60;null&#x60;. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.  | [optional] [default to undefined]
+**update_of_demand_id** | **string** | Bu sözleşme başka bir sözleşmenin güncellenen belgeleri için açıldıysa, doğrudan kaynak aldığı sözleşmenin kimliği; değilse &#x60;null&#x60;. Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda &#x60;null&#x60; döner. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.  | [optional] [default to undefined]
+**update_root_demand_id** | **string** | Güncelleme zincirinin ilk sözleşmesinin kimliği; zincirde değilse &#x60;null&#x60;. Okuma yetkiniz olmayan bir sözleşmeyi göstermez, bu durumda &#x60;null&#x60; döner. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.  | [optional] [default to undefined]
 **contract_numbers** | [**Array&lt;ContractNumber&gt;**](ContractNumber.md) | Sözleşmeye verilmiş sözleşme numaraları. Numara yoksa boş dizi.  | [optional] [default to undefined]
 
 ## Example
@@ -39,6 +43,10 @@ const instance: DemandStatus = {
     documents,
     term,
     archived_at,
+    template_id,
+    template_version,
+    update_of_demand_id,
+    update_root_demand_id,
     contract_numbers,
 };
 ```

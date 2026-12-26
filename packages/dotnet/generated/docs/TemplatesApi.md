@@ -214,7 +214,7 @@ catch (ApiException e)
 |-------------|-------------|------------------|
 | **200** | Alan Şablonu ayrıntısı |  -  |
 | **401** | API key geçersiz veya eksik |  -  |
-| **404** | &#x60;TEMPLATE_NOT_FOUND&#x60; — şablon bulunamadı, size ait değil ya da Alan Şablonu değil.  |  -  |
+| **404** | &#x60;TEMPLATE_NOT_FOUND&#x60;: şablon bulunamadı, size ait değil ya da Alan Şablonu değil.  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

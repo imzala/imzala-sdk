@@ -22,5 +22,6 @@ Name | Type | Description | Notes
 **archived_at** | **\DateTime** |  | [optional]
 **created_at** | **\DateTime** |  | [optional]
 **updated_at** | **\DateTime** |  | [optional]
+**companies** | [**\Imzala\Client\Model\ContactSummaryCompaniesInner[]**](ContactSummaryCompaniesInner.md) | Kişinin bağlı olduğu tüm şirketler (salt okunur). Ana şirket önce gelir, diğerleri bağlanma sırasıyla. &#x60;company_id&#x60; / &#x60;company&#x60; ana şirketi göstermeye devam eder. Yalnız API anahtarının çalışma alanındaki şirketler listelenir; arşivlenmiş şirketler de yer alır. Bağ ekleme ve kaldırma bu API&#39;de yoktur. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

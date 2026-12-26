@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **archived_at** | **datetime** |  | [optional]
 **created_at** | **datetime** |  | [optional]
 **updated_at** | **datetime** |  | [optional]
+**companies** | [**List[ContactSummaryCompaniesInner]**](ContactSummaryCompaniesInner.md) | Kişinin bağlı olduğu tüm şirketler (salt okunur). Ana şirket önce gelir, diğerleri bağlanma sırasıyla. &#x60;company_id&#x60; / &#x60;company&#x60; ana şirketi göstermeye devam eder. Yalnız API anahtarının çalışma alanındaki şirketler listelenir; arşivlenmiş şirketler de yer alır. Bağ ekleme ve kaldırma bu API&#39;de yoktur.  | [optional]
 
 ## Example
 

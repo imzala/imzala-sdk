@@ -89,6 +89,7 @@ class ErrorCodesTest {
     NOT_ERROR_CODES.put("DOCUMENT_REJECTED", "timeline event_type value");
     NOT_ERROR_CODES.put("DOCUMENT_NOTICE_SENT", "timeline event_type value");
     NOT_ERROR_CODES.put("REJECTION_REOPENED", "timeline event_type value");
+    NOT_ERROR_CODES.put("DOCUMENT_REMOVED", "timeline event_type value");
     NOT_ERROR_CODES.put("FIXED_TERM", "renewal_type value");
   }
 
@@ -197,7 +198,7 @@ class ErrorCodesTest {
   @Test
   void same_code_set_as_the_node_catalogue() {
     assertEquals(new TreeSet<>(nodeCatalogue().keySet()), new TreeSet<>(ErrorCodes.CODES.keySet()));
-    assertEquals(123, ErrorCodes.CODES.size());
+    assertEquals(127, ErrorCodes.CODES.size());
   }
 
   @Test

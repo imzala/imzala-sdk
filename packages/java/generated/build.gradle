@@ -3,7 +3,7 @@ apply plugin: 'eclipse'
 apply plugin: 'com.diffplug.spotless'
 
 group = 'org.imzala'
-version = '1.18.10'
+version = '1.19.5'
 
 buildscript {
     repositories {

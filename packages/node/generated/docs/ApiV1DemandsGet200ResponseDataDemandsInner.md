@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **completed_at** | **string** |  | [optional] [default to undefined]
 **term_end_date** | **string** | Takip edilen bitiş tarihi; takip yoksa &#x60;null&#x60; (bkz. &#x60;GET /demands/{id}&#x60; → &#x60;term&#x60;). | [optional] [default to undefined]
 **archived_at** | **string** |  | [optional] [default to undefined]
+**template_id** | **string** | Sözleşmenin oluşturulduğu şablonun kimliği. Şablonsuz sözleşmede &#x60;null&#x60;. Şablon belge sürümleri hesabınızda açıksa döner; açık değilse alan bulunmaz.  | [optional] [default to undefined]
 **parties_total** | **number** |  | [optional] [default to undefined]
 **parties_signed** | **number** |  | [optional] [default to undefined]
 **pdf_url** | **string** | COMPLETED ise imzalı PDF public URL\&#39;i. Açık rıza belgesi bu herkese açık bağlantıdan verilmez (zarfın ilk belgesi açık rıza belgesiyse 404 döner); API anahtarıyla &#x60;GET /api/v1/demands/{id}/pdf&#x60; kullanın. | [optional] [default to undefined]
@@ -31,6 +32,7 @@ const instance: ApiV1DemandsGet200ResponseDataDemandsInner = {
     completed_at,
     term_end_date,
     archived_at,
+    template_id,
     parties_total,
     parties_signed,
     pdf_url,

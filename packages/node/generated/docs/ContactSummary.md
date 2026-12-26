@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **archived_at** | **string** |  | [optional] [default to undefined]
 **created_at** | **string** |  | [optional] [default to undefined]
 **updated_at** | **string** |  | [optional] [default to undefined]
+**companies** | [**Array&lt;ContactSummaryCompaniesInner&gt;**](ContactSummaryCompaniesInner.md) | Kişinin bağlı olduğu tüm şirketler (salt okunur). Ana şirket önce gelir, diğerleri bağlanma sırasıyla. &#x60;company_id&#x60; / &#x60;company&#x60; ana şirketi göstermeye devam eder. Yalnız API anahtarının çalışma alanındaki şirketler listelenir; arşivlenmiş şirketler de yer alır. Bağ ekleme ve kaldırma bu API\&#39;de yoktur.  | [optional] [default to undefined]
 
 ## Example
 
@@ -49,6 +50,7 @@ const instance: ContactSummary = {
     archived_at,
     created_at,
     updated_at,
+    companies,
 };
 ```
 

@@ -63,6 +63,7 @@ final class ErrorCodesTest extends TestCase
         'DOCUMENT_REJECTED' => 'timeline event_type value',
         'DOCUMENT_NOTICE_SENT' => 'timeline event_type value',
         'REJECTION_REOPENED' => 'timeline event_type value',
+        'DOCUMENT_REMOVED' => 'timeline event_type value',
         'FIXED_TERM' => 'renewal_type value',
     ];
 
@@ -158,7 +159,7 @@ final class ErrorCodesTest extends TestCase
         sort($node);
         sort($php);
         $this->assertSame($node, $php);
-        $this->assertCount(123, $php);
+        $this->assertCount(127, $php);
     }
 
     public function testSameDescriptionsAsTheNodeCatalogue(): void
