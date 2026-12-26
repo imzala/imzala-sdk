@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: imzala External API
-  version: 1.19.11
+  version: 1.19.12
   description: |
     imzala.org dış API'si: şablondan sözleşme oluşturma ve takip.
 
-    **Sürüm:** 1.19.11 · **Son güncelleme:** 2026-12-26
+    **Sürüm:** 1.19.12 · **Son güncelleme:** 2026-12-26
 
     ## Auth
     Tüm istekler `X-API-Key` header'ı gerektirir. API key dashboard üzerinden
@@ -3167,7 +3167,8 @@ paths:
         taraf yeniden deneyebilir. Aynı taraf ve aynı neden için 10 dakikada
         en fazla bir olay yazılır; `comment_text` kısa açıklamayı taşır),
         `DELIVERY_RULE_CHANGED` (belgenin tamamlanınca teslim hedeflerine
-        ekleme ya da çıkarma yapıldı).
+        ekleme ya da çıkarma yapıldı; bu özellik henüz genel kullanıma açık
+        değildir, açıldığında bu olay görülebilir).
         Liste ileride genişleyebilir; tanımadığınız değeri yok saymanız önerilir.
       parameters:
         - name: id
@@ -3731,10 +3732,6 @@ paths:
             görüntülemiş/imzalamış/karar vermiş). `ENVELOPE_ALREADY_DISPATCHED`:
             sözleşme gönderilmiş (yayına alınmış veya en az bir tarafa
             davet gitmiş); gönderilmiş bir zarfa belge eklenemez.
-            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi (Ekiple
-            incele) var. İnceleme kapanana kadar zarfın belgeleri eklenemez,
-            değiştirilemez, silinemez ve sırası değiştirilemez. İnceleme
-            panelde kapatıldıktan sonra tekrar deneyin.
   /api/v1/demands/{demandId}/documents/upload:
     post:
       tags:
@@ -3823,8 +3820,6 @@ paths:
             yeni belge yaratılmaz (gövdede mevcut belgenin `document`'ı döner).
             `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` /
             `ENVELOPE_ALREADY_DISPATCHED`: bkz. yukarıdaki uç.
-            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
-            bkz. yukarıdaki uç.
         '413':
           description: '`FILE_TOO_LARGE`: 90 MB sınırı.'
         '415':
@@ -3902,10 +3897,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: |
-            `ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` / `ENVELOPE_ALREADY_DISPATCHED`.
-            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
-            bkz. `POST /demands/{demandId}/documents`.
+          description: '`ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` / `ENVELOPE_ALREADY_DISPATCHED`.'
   /api/v1/demands/{demandId}/documents/{docId}:
     patch:
       tags:
@@ -3983,10 +3975,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: |
-            `ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED`.
-            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
-            bkz. `POST /demands/{demandId}/documents`.
+          description: '`ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED`.'
     delete:
       tags:
         - Demands
@@ -4037,10 +4026,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: |
-            `ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` / `ENVELOPE_ALREADY_DISPATCHED`.
-            `REVIEW_OPEN`: sözleşmede panelde açık bir ekip incelemesi var;
-            bkz. `POST /demands/{demandId}/documents`.
+          description: '`ENVELOPE_MULTI_DOC_DISABLED` / `DEMAND_NOT_EDITABLE` / `SIGNING_ALREADY_STARTED` / `ENVELOPE_ALREADY_DISPATCHED`.'
   /api/v1/demands/{demandId}/documents/{docId}/assignments:
     put:
       tags:
@@ -4335,27 +4321,6 @@ paths:
             istek belge/atama ekledi). Sunucu bunu kilit altında bir kez
             kendiliğinden yeniden dener; ikinci denemede de olursa bu kod
             döner. Sözleşme yayına GEÇMEDİ; istek güvenle tekrarlanabilir.
-            Aşağıdaki dört kod yalnız panelde ekip incelemesi (Ekiple incele)
-            kullanılan sözleşmelerde döner. Ön kontrol kredi mutabakatından
-            önce yapılır ve kilitli gönderim aşamasında yinelenir; hiçbirinde
-            sözleşme yayına geçmez ve davet gönderilmez. Durum giderilmeden
-            aynı istek tekrarlanırsa aynı kod döner.
-            `REVIEW_OPEN`: sözleşmede açık bir ekip incelemesi var. İnceleme
-            panelde kapatılana kadar sözleşme gönderilemez.
-            `REVIEW_CHANGED_AFTER_CLOSE`: inceleme kapalıdır, ancak zorunlu
-            inceleyicisi olan inceleme kapandıktan sonra belgeler değişti
-            (belge eklendi, değiştirildi, kaldırıldı ya da sayfaları değişti).
-            `REVIEW_OPEN`'dan farkı, incelemenin açık olmamasıdır. Göndermek
-            için panelde incelemeyi yeniden başlatıp kapatın.
-            `REVIEW_DISPATCH_ACK_REQUIRED`: zorunlu inceleyicisi olmayan
-            inceleme kapandıktan sonra belgeler değişti. Değişen belgelerle
-            göndermek için değişikliğin panelde açıkça onaylanması gerekir; bu
-            onay API üzerinden verilemez. Onaydan sonra aynı istek
-            tekrarlanabilir.
-            `REVIEW_HASH_MISSING`: bir belgenin içerik özeti alınamadığı için
-            incelemede onaylanan hâliyle karşılaştırılamıyor. Belge görsel
-            olarak yüklendiyse bu durum kalıcıdır: belgeyi kaldırıp PDF olarak
-            yükleyin. Diğer durumlarda birkaç dakika sonra tekrar deneyin.
         '429':
           description: |
             Tekrar-gönderim hız sınırı aşıldı: bu uç
